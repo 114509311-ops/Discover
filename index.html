@@ -24,7 +24,6 @@
       overflow: hidden;
     }
 
-    /* 細膩 1-bit 點陣主畫布 */
     #dither-canvas {
       position: fixed;
       inset: 0;
@@ -261,28 +260,29 @@
       justify-content: space-between;
     }
 
-    /* English Synced Lyrics Box */
+    /* Synced English Lyrics Box */
     #lyric-box {
       position: fixed;
-      bottom: 9%;
+      bottom: 10%;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 15;
+      z-index: 16;
       text-align: center;
-      width: 90%;
-      max-width: 720px;
+      width: 92%;
+      max-width: 740px;
       pointer-events: none;
       display: none;
     }
 
     #lyric-en {
       display: inline-block;
-      background: rgba(0, 0, 0, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      padding: 6px 16px;
-      font-size: clamp(0.9rem, 2.3vw, 1.15rem);
+      background: #000;
+      border: 1.5px solid #fff;
+      padding: 8px 18px;
+      font-size: clamp(0.95rem, 2.4vw, 1.2rem);
       letter-spacing: 0.8px;
       color: #fff;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.9);
     }
 
     .top-bar {
@@ -298,7 +298,7 @@
       border: 1.5px solid #fff;
       padding: 6px 12px;
       font-family: 'Silkscreen', monospace;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       cursor: pointer;
     }
 
@@ -326,7 +326,7 @@
       z-index: 30;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 1.2s ease;
+      transition: opacity 0.9s ease;
     }
 
     /* YouTube Audio Widget (Top Right) */
@@ -353,8 +353,8 @@
     }
 
     #yt-player-box {
-      width: 144px;
-      height: 81px;
+      width: 140px;
+      height: 78px;
       overflow: hidden;
       border: 1px solid #fff;
       filter: grayscale(100%) contrast(180%);
@@ -362,9 +362,9 @@
 
     #yt-tap-hint {
       font-family: 'Silkscreen', monospace;
-      font-size: 0.62rem;
-      color: #fff;
-      background: #222;
+      font-size: 0.6rem;
+      color: #000;
+      background: #fff;
       padding: 2px 5px;
       display: none;
     }
@@ -423,7 +423,7 @@
     </div>
   </div>
 
-  <!-- Info Modal (English Only) -->
+  <!-- Info Modal -->
   <div id="info-modal">
     <div>
       <h2 style="margin-bottom:16px; font-family:'Silkscreen',monospace;">// DISC_INFO.TXT</h2>
@@ -431,8 +431,7 @@
         PROJECT: DiscOver<br>
         TRACK: Roar - I Can't Handle Change<br><br>
         "Every melody and lyric paints a quiet nocturnal scene in my mind."<br>
-        From sitting on a rooftop edge with a portable CD player, walking past strangers and glowing storefronts, running when the emotion peaks at 1:55, to drifting weightlessly under the stars at 2:40.<br><br>
-        TIP: Tap the street while walking to reveal inner thoughts.
+        From sitting on a rooftop edge with a portable CD player, walking past strangers and glowing storefronts, running when the emotion peaks at 1:55, to drifting weightlessly under the stars at 2:40.
       </p>
     </div>
     <button class="pixel-btn interactive" onclick="closeInfoModal()">[ EJECT DISC ]</button>
@@ -440,7 +439,7 @@
 
   <!-- Synced English Lyrics -->
   <div id="lyric-box">
-    <div id="lyric-en">( ... )</div>
+    <div id="lyric-en">( ♪ I Can't Handle Change — Intro )</div>
   </div>
 
   <!-- Playing UI -->
@@ -450,17 +449,21 @@
     </div>
   </div>
 
-  <!-- Top Right YouTube Audio Player -->
+  <!-- Top Right YouTube Audio Player + Lyric Sync Offset Controls -->
   <div id="yt-wrapper">
     <div id="yt-player-box"><div id="yt-player"></div></div>
-    <div id="yt-tap-hint">TAP VIDEO ABOVE IF MUTED</div>
+    <div id="yt-tap-hint">TAP VIDEO ABOVE TO UNMUTE</div>
     <div style="font-family:'Silkscreen',monospace; font-size:0.65rem; text-align:right;">
       <div>ROAR - I Can't Handle Change</div>
       <div id="time-display">00:00 / 03:18</div>
     </div>
+    <div style="display:flex; gap:4px;">
+      <button class="pixel-btn interactive" style="padding:2px 6px; font-size:0.6rem;" onclick="adjustSync(-1)">SYNC -1S</button>
+      <button class="pixel-btn interactive" style="padding:2px 6px; font-size:0.6rem;" onclick="adjustSync(1)">SYNC +1S</button>
+    </div>
   </div>
 
-  <!-- Demo Controls (English Only) -->
+  <!-- Demo Controls -->
   <div id="demo-controls">
     <button class="pixel-btn interactive" onclick="seekTo(0)">0:00 WALK</button>
     <button class="pixel-btn interactive" onclick="seekTo(113)">1:53 RUN</button>
@@ -486,43 +489,55 @@
     let ytReady = false;
     let audioCtx = null;
     let windGain = null;
+    let lyricOffset = 0; // Allows +/- 1s fine tuning if needed
 
-    // Your exact YouTube link ID: https://youtu.be/f1V0cQFyC7E
     const VIDEO_ID = 'f1V0cQFyC7E';
-
     const RUN_START_SEC = 115;   // 1:55
     const BLINK_START_SEC = 160; // 2:40
     let hasTriggeredBlink = false;
 
-    // Full Synced English Lyrics Timeline
+    // ACTUAL LYRICS FOR "ROAR - I Can't Handle Change" (Synced to f1V0cQFyC7E)
     const lyricsTimeline = [
-      { time: 0,   en: "( ... )" },
-      { time: 11,  en: "( I can't help but repeat myself )" },
-      { time: 18,  en: "( I know it's not your fault )" },
-      { time: 25,  en: "( Still the same, nothing has changed )" },
-      { time: 33,  en: "( I can't help but repeat myself )" },
-      { time: 40,  en: "( I know it's not your fault )" },
+      { time: 0,   en: "( ♪ I Can't Handle Change — Intro )" },
+      { time: 13,  en: "( I can't help but repeat myself )" },
+      { time: 20,  en: "( I know it's not your fault )" },
+      { time: 27,  en: "( Still the same, nothing has changed )" },
+      { time: 34,  en: "( I can't help but repeat myself )" },
+      { time: 41,  en: "( I know it's not your fault )" },
       { time: 48,  en: "( Still the same, nothing has changed )" },
-      { time: 64,  en: "( Too close to the flame, burn out )" },
-      { time: 72,  en: "( I can't handle change )" },
-      { time: 88,  en: "( I can't handle change )" },
-      { time: 115, en: "( Nothing has changed — )" },
-      { time: 130, en: "( I can't handle change! )" },
-      { time: 146, en: "( Too close to the flame, burn out )" },
-      { time: 162, en: "( ... )" },
-      { time: 170, en: "( Drifting above the quiet night... )" }
+      { time: 56,  en: "( ♪ ... )" },
+      { time: 68,  en: "( Too close to the flame, burn out )" },
+      { time: 75,  en: "( I can't handle change )" },
+      { time: 89,  en: "( I can't handle change )" },
+      { time: 103, en: "( ♪ ... )" },
+      { time: 115, en: "( Nothing has changed! )" },
+      { time: 129, en: "( I can't handle change! )" },
+      { time: 143, en: "( Too close to the flame, burn out! )" },
+      { time: 158, en: "( ... )" },
+      { time: 165, en: "( Floating above the quiet night... )" }
     ];
 
-    // Load rooftop.jpg
-    const rooftopImg = new Image();
-    let rooftopImgLoaded = false;
-    rooftopImg.onload = () => { rooftopImgLoaded = true; };
-    rooftopImg.src = 'rooftop.jpg';
+    function adjustSync(delta) {
+      lyricOffset += delta;
+    }
+
+    // Load real photos if uploaded (rooftop.jpg, street.jpg, sky.jpg)
+    function loadOptionalImage(src) {
+      const img = new Image();
+      const obj = { img, loaded: false };
+      img.onload = () => { obj.loaded = true; };
+      img.src = src;
+      return obj;
+    }
+
+    const rooftopAsset = loadOptionalImage('rooftop.jpg');
+    const streetAsset  = loadOptionalImage('street.jpg');
+    const skyAsset     = loadOptionalImage('sky.jpg');
 
     function onYouTubeIframeAPIReady() {
       ytPlayer = new YT.Player('yt-player', {
-        height: '81',
-        width: '144',
+        height: '78',
+        width: '140',
         videoId: VIDEO_ID,
         playerVars: {
           playsinline: 1,
@@ -564,10 +579,10 @@
 
       const filter = audioCtx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.value = 260;
+      filter.frequency.value = 250;
 
       windGain = audioCtx.createGain();
-      windGain.gain.value = 0.04;
+      windGain.gain.value = 0.035;
 
       whiteNoise.connect(filter);
       filter.connect(windGain);
@@ -575,8 +590,7 @@
       whiteNoise.start(0);
     }
 
-    // Soft, low-volume muffled static sound (not harsh)
-    function playSoftStaticSound(duration = 1.3) {
+    function playSoftStaticSound(duration = 1.2) {
       if (!audioCtx) return;
       const bufferSize = audioCtx.sampleRate * duration;
       const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
@@ -589,11 +603,11 @@
 
       const lowpass = audioCtx.createBiquadFilter();
       lowpass.type = 'lowpass';
-      lowpass.frequency.value = 650; // Soften harsh high frequencies
+      lowpass.frequency.value = 500;
 
       const softGain = audioCtx.createGain();
-      softGain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-      softGain.gain.exponentialRampToValueAtTime(0.005, audioCtx.currentTime + duration);
+      softGain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+      softGain.gain.exponentialRampToValueAtTime(0.004, audioCtx.currentTime + duration);
 
       noise.connect(lowpass);
       lowpass.connect(softGain);
@@ -610,7 +624,7 @@
 
     function enterRooftop() {
       currentState = STATE.ROOFTOP;
-      if (windGain) windGain.gain.setTargetAtTime(0.04, audioCtx.currentTime, 0.5);
+      if (windGain) windGain.gain.setTargetAtTime(0.035, audioCtx.currentTime, 0.5);
       document.getElementById('rooftop-hotspot').style.display = 'flex';
       document.getElementById('playing-ui').style.display = 'none';
       document.getElementById('demo-controls').style.display = 'none';
@@ -706,20 +720,21 @@
       const curtain = document.getElementById('fade-curtain');
       setTimeout(() => {
         curtain.style.opacity = '1';
-      }, 400);
+      }, 250);
 
       setTimeout(() => {
         document.getElementById('screen-player').style.display = 'none';
-        if (windGain) windGain.gain.setTargetAtTime(0.005, audioCtx.currentTime, 0.5);
+        if (windGain) windGain.gain.setTargetAtTime(0.004, audioCtx.currentTime, 0.5);
 
         currentState = STATE.WALKING;
         hasTriggeredBlink = false;
         document.getElementById('playing-ui').style.display = 'flex';
         document.getElementById('demo-controls').style.display = 'flex';
         document.getElementById('lyric-box').style.display = 'block';
+        document.getElementById('lyric-en').textContent = lyricsTimeline[0].en;
 
         curtain.style.opacity = '0';
-      }, 1500);
+      }, 1000);
     }
 
     function closeInfoModal() {
@@ -755,7 +770,7 @@
       if (currentState === STATE.GLITCH) return;
       currentState = STATE.GLITCH;
       if (ytReady && ytPlayer) ytPlayer.pauseVideo();
-      playSoftStaticSound(1.3);
+      playSoftStaticSound(1.2);
       document.getElementById('lyric-box').style.display = 'none';
       document.getElementById('playing-ui').style.display = 'none';
       document.getElementById('demo-controls').style.display = 'none';
@@ -763,7 +778,7 @@
 
       setTimeout(() => {
         enterRooftop();
-      }, 1400);
+      }, 1350);
     }
 
     function resetToRooftop(withGlitch) {
@@ -791,7 +806,6 @@
     const canvas = document.getElementById('dither-canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
-    // Higher internal resolution so dots look fine, crisp, and clean
     const RENDER_W = 540;
     const RENDER_H = 360;
     canvas.width = RENDER_W;
@@ -811,7 +825,6 @@
         for (let x = 0; x < RENDER_W; x++) {
           const idx = (y * RENDER_W + x) * 4;
           let lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
-          // S-curve contrast to keep darks pure black and details crisp
           lum = ((lum - 128) * contrast) + 128;
           lum = Math.min(255, Math.max(0, lum));
 
@@ -827,16 +840,32 @@
       ctx.putImageData(imgData, 0, 0);
     }
 
-    // ==========================================
+    function drawCoverImage(imgObj, offsetYRatio = 0.5, scaleBoost = 1.0, offsetX = 0, offsetY = 0) {
+      const img = imgObj.img;
+      const imgRatio = img.width / img.height;
+      const canvasRatio = RENDER_W / RENDER_H;
+      let drawW, drawH, x, y;
+      if (imgRatio > canvasRatio) {
+        drawH = RENDER_H * scaleBoost;
+        drawW = drawH * imgRatio;
+        x = (RENDER_W - drawW) / 2 + offsetX;
+        y = (RENDER_H - drawH) * offsetYRatio + offsetY;
+      } else {
+        drawW = RENDER_W * scaleBoost;
+        drawH = drawW / imgRatio;
+        x = (RENDER_W - drawW) / 2 + offsetX;
+        y = (RENDER_H - drawH) * offsetYRatio + offsetY;
+      }
+      ctx.drawImage(img, x, y, drawW, drawH);
+    }
+
     // Street Entities (Varied Shops & Realistic Silhouette Groups)
-    // ==========================================
     const shopVariants = ['convenience', 'cafe', 'vending', 'apartment'];
-    const streetEntities = Array.from({ length: 24 }, (_, i) => {
+    const streetEntities = Array.from({ length: 20 }, (_, i) => {
       const isPerson = i % 2 === 1;
-      // Group size: 1 (solo), 2 (pair), or 3-4 (small crowd)
       const groupSizes = [1, 2, 1, 3, 2, 4];
       return {
-        z: (i + 1) / 24,
+        z: (i + 1) / 20,
         side: i % 2 === 0 ? -1 : 1,
         type: isPerson ? 'person_group' : 'building',
         shopKind: shopVariants[i % shopVariants.length],
@@ -845,7 +874,7 @@
       };
     });
 
-    const stars = Array.from({ length: 90 }, () => ({
+    const stars = Array.from({ length: 85 }, () => ({
       x: Math.random() * RENDER_W,
       y: Math.random() * RENDER_H,
       size: Math.random() > 0.8 ? 2 : 1,
@@ -854,62 +883,31 @@
 
     let frame = 0;
 
-    canvas.addEventListener('click', () => {
-      if (currentState === STATE.WALKING || currentState === STATE.RUNNING) {
-        const thoughts = [
-          "( Passing faces under streetlights... )",
-          "( Why can't I just stay still? )",
-          "( Storefront lights blur into dots... )",
-          "( Everyone is moving except me. )"
-        ];
-        document.getElementById('lyric-en').textContent = thoughts[Math.floor(Math.random() * thoughts.length)];
-      }
-    });
-
-    // Draw Rooftop POV Photo with Clean Dotted Dithering
     function drawRooftopDitherScene() {
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, RENDER_W, RENDER_H);
-
-      if (rooftopImgLoaded) {
-        const imgRatio = rooftopImg.width / rooftopImg.height;
-        const canvasRatio = RENDER_W / RENDER_H;
-        let drawW, drawH, offsetX, offsetY;
-        if (imgRatio > canvasRatio) {
-          drawH = RENDER_H;
-          drawW = RENDER_H * imgRatio;
-          offsetX = (RENDER_W - drawW) / 2;
-          offsetY = 0;
-        } else {
-          drawW = RENDER_W;
-          drawH = RENDER_W / imgRatio;
-          offsetX = 0;
-          offsetY = (RENDER_H - drawH) * 0.65;
-        }
-        ctx.drawImage(rooftopImg, offsetX, offsetY, drawW, drawH);
+      if (rooftopAsset.loaded) {
+        drawCoverImage(rooftopAsset, 0.65);
       }
     }
 
-    // Helper: Draw a Realistic Proportioned Human Silhouette (Coat, Shoulders, Striding Legs)
-    function drawRealisticPersonSilhouette(x, groundY, h, phase, side) {
+    function drawRealisticPersonSilhouette(x, groundY, h, phase) {
       const w = h * 0.32;
       const step = Math.sin(phase) * (w * 0.35);
 
       ctx.save();
-      // Subtle rim highlight so the black silhouette stands out cleanly against dark street
       ctx.fillStyle = '#050505';
-      ctx.strokeStyle = '#cfcfcf';
-      ctx.lineWidth = Math.max(0.8, h * 0.02);
+      ctx.strokeStyle = '#d8d8d8';
+      ctx.lineWidth = Math.max(0.9, h * 0.02);
 
-      // Head & Hair contour
+      // Head
       const headR = h * 0.085;
       const headY = groundY - h + headR;
       ctx.beginPath();
       ctx.arc(x, headY, headR, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fill(); ctx.stroke();
 
-      // Torso / Jacket (tapered shoulders and coat hem)
+      // Coat / Torso
       const shoulderY = headY + headR * 1.1;
       const hipY = groundY - h * 0.42;
       ctx.beginPath();
@@ -918,75 +916,52 @@
       ctx.lineTo(x + w * 0.48, hipY);
       ctx.lineTo(x - w * 0.48, hipY);
       ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      ctx.fill(); ctx.stroke();
 
-      // Striding Legs (tapered trousers)
+      // Striding Legs
       ctx.beginPath();
-      // Left leg
       ctx.moveTo(x - w * 0.32, hipY);
       ctx.lineTo(x - w * 0.25 + step, groundY);
       ctx.lineTo(x - w * 0.06 + step, groundY);
       ctx.lineTo(x - w * 0.05, hipY);
-      // Right leg
+
       ctx.moveTo(x + w * 0.05, hipY);
       ctx.lineTo(x + w * 0.06 - step, groundY);
       ctx.lineTo(x + w * 0.25 - step, groundY);
       ctx.lineTo(x + w * 0.32, hipY);
-      ctx.fill();
-      ctx.stroke();
+      ctx.fill(); ctx.stroke();
 
       ctx.restore();
     }
 
-    // Draw Varied Storefronts & Buildings
     function drawVariedBuilding(bx, groundY, w, h, kind) {
       const by = groundY - h;
-      ctx.fillStyle = '#080808';
-      ctx.strokeStyle = '#999';
+      ctx.fillStyle = '#060606';
+      ctx.strokeStyle = '#888';
       ctx.lineWidth = 1;
       ctx.fillRect(bx, by, w, h);
       ctx.strokeRect(bx, by, w, h);
 
       if (kind === 'convenience') {
-        // 24H Convenience Store: bright top banner + wide glass windows
         ctx.fillStyle = '#e5e5e5';
-        ctx.fillRect(bx + w * 0.08, by + h * 0.12, w * 0.84, h * 0.14);
-        ctx.fillStyle = '#777';
-        ctx.fillRect(bx + w * 0.1, by + h * 0.34, w * 0.8, h * 0.56);
-        // Window mullions
-        ctx.strokeStyle = '#000';
-        ctx.beginPath();
-        ctx.moveTo(bx + w * 0.5, by + h * 0.34);
-        ctx.lineTo(bx + w * 0.5, by + h * 0.9);
-        ctx.stroke();
-      } else if (kind === 'cafe') {
-        // Late-night Cafe / Bar: awning + warm glowing doorway & small window
-        ctx.fillStyle = '#444';
-        ctx.fillRect(bx + w * 0.06, by + h * 0.28, w * 0.88, h * 0.1);
-        ctx.fillStyle = '#bbb';
-        ctx.fillRect(bx + w * 0.16, by + h * 0.44, w * 0.35, h * 0.35);
+        ctx.fillRect(bx + w * 0.08, by + h * 0.12, w * 0.84, h * 0.13);
         ctx.fillStyle = '#666';
-        ctx.fillRect(bx + w * 0.6, by + h * 0.44, w * 0.24, h * 0.54);
+        ctx.fillRect(bx + w * 0.1, by + h * 0.34, w * 0.8, h * 0.56);
+      } else if (kind === 'cafe') {
+        ctx.fillStyle = '#3a3a3a';
+        ctx.fillRect(bx + w * 0.06, by + h * 0.28, w * 0.88, h * 0.1);
+        ctx.fillStyle = '#b5b5b5';
+        ctx.fillRect(bx + w * 0.16, by + h * 0.44, w * 0.35, h * 0.35);
       } else if (kind === 'vending') {
-        // Alley wall + glowing Japanese-style vending machines
         const vmW = w * 0.38;
         const vmH = h * 0.46;
         ctx.fillStyle = '#ccc';
         ctx.fillRect(bx + w * 0.12, groundY - vmH, vmW, vmH * 0.62);
-        ctx.fillStyle = '#333';
-        ctx.fillRect(bx + w * 0.12, groundY - vmH * 0.38, vmW, vmH * 0.38);
-
         ctx.fillStyle = '#aaa';
         ctx.fillRect(bx + w * 0.54, groundY - vmH, vmW, vmH * 0.62);
-        ctx.fillStyle = '#333';
-        ctx.fillRect(bx + w * 0.54, groundY - vmH * 0.38, vmW, vmH * 0.38);
       } else {
-        // Residential Apartment: scattered lit windows
         ctx.fillStyle = '#888';
         ctx.fillRect(bx + w * 0.18, by + h * 0.18, w * 0.22, h * 0.18);
-        ctx.fillStyle = '#333';
-        ctx.fillRect(bx + w * 0.58, by + h * 0.18, w * 0.22, h * 0.18);
         ctx.fillStyle = '#aaa';
         ctx.fillRect(bx + w * 0.58, by + h * 0.48, w * 0.22, h * 0.18);
       }
@@ -1006,37 +981,30 @@
       const horizonY = RENDER_H * 0.46;
       const vanishX = RENDER_W * 0.5;
 
-      // Subtle shaded asphalt road
-      const roadGrad = ctx.createLinearGradient(0, horizonY, 0, RENDER_H);
-      roadGrad.addColorStop(0, '#050505');
-      roadGrad.addColorStop(1, '#262626');
-      ctx.fillStyle = roadGrad;
-      ctx.beginPath();
-      ctx.moveTo(vanishX - 24, horizonY);
-      ctx.lineTo(vanishX + 24, horizonY);
-      ctx.lineTo(RENDER_W + 60, RENDER_H + 15);
-      ctx.lineTo(-60, RENDER_H + 15);
-      ctx.fill();
+      // If user uploaded street.jpg, use it as the realistic perspective background with breathing zoom
+      if (streetAsset.loaded) {
+        const pulseZoom = 1.06 + Math.sin(t * (isRunning ? 0.18 : 0.04)) * 0.04;
+        drawCoverImage(streetAsset, 0.5, pulseZoom, shakeX, bobY);
+      } else {
+        // Clean minimalist road perspective
+        ctx.strokeStyle = '#999';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(vanishX - 24, horizonY); ctx.lineTo(-60, RENDER_H + 15);
+        ctx.moveTo(vanishX + 24, horizonY); ctx.lineTo(RENDER_W + 60, RENDER_H + 15);
+        ctx.stroke();
 
-      // Sidewalk curbs
-      ctx.strokeStyle = '#aaa';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(vanishX - 24, horizonY); ctx.lineTo(-60, RENDER_H + 15);
-      ctx.moveTo(vanishX + 24, horizonY); ctx.lineTo(RENDER_W + 60, RENDER_H + 15);
-      ctx.stroke();
+        ctx.strokeStyle = '#666';
+        ctx.setLineDash([12, 16]);
+        ctx.lineDashOffset = -t * (isRunning ? 10 : 2.5);
+        ctx.beginPath();
+        ctx.moveTo(vanishX, horizonY);
+        ctx.lineTo(vanishX, RENDER_H + 15);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
 
-      // Moving center road dashes
-      ctx.strokeStyle = '#777';
-      ctx.setLineDash([12, 16]);
-      ctx.lineDashOffset = -t * (isRunning ? 10 : 2.5);
-      ctx.beginPath();
-      ctx.moveTo(vanishX, horizonY);
-      ctx.lineTo(vanishX, RENDER_H + 15);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Update depth
+      // Update passing people & shops on left & right
       streetEntities.forEach(obj => {
         obj.z -= speed;
         if (obj.z <= 0.04) {
@@ -1045,43 +1013,20 @@
         }
       });
 
-      // Render back-to-front
       const sorted = [...streetEntities].sort((a, b) => b.z - a.z);
       sorted.forEach(obj => {
         const scale = 1 / obj.z;
         const groundY = horizonY + (24 * scale);
 
-        if (obj.type === 'building') {
+        if (obj.type === 'building' && !streetAsset.loaded) {
           const w = 54 * scale;
           const h = 76 * scale;
           const edgeX = vanishX + obj.side * (42 * scale);
           const bx = obj.side > 0 ? edgeX : edgeX - w;
           drawVariedBuilding(bx, groundY, w, h, obj.shopKind);
-
-          // Streetlamp next to some buildings
-          if (obj.shopKind === 'convenience' || obj.shopKind === 'vending') {
-            const lampX = vanishX + obj.side * (32 * scale);
-            const lampH = 68 * scale;
-            ctx.strokeStyle = '#ccc';
-            ctx.lineWidth = Math.max(1, 1.5 * scale * 0.3);
-            ctx.beginPath();
-            ctx.moveTo(lampX, groundY);
-            ctx.lineTo(lampX, groundY - lampH);
-            ctx.stroke();
-
-            const glow = ctx.createRadialGradient(lampX, groundY - lampH, 1, lampX, groundY - lampH, 20 * scale);
-            glow.addColorStop(0, 'rgba(255,255,255,0.95)');
-            glow.addColorStop(1, 'rgba(255,255,255,0)');
-            ctx.fillStyle = glow;
-            ctx.beginPath();
-            ctx.arc(lampX, groundY - lampH, 20 * scale, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        } else {
-          // Person group on BOTH left and right sidewalks (solo, pair, or crowd)
+        } else if (obj.type === 'person_group') {
           const baseH = 44 * scale;
           const baseX = vanishX + obj.side * (34 * scale);
-
           for (let p = 0; p < obj.groupCount; p++) {
             const offsetX = obj.side * (p * 11 * scale);
             const offsetY = (p % 2) * (4 * scale);
@@ -1090,21 +1035,19 @@
               baseX + offsetX,
               groundY + offsetY,
               personH,
-              t * 0.15 + obj.stridePhase + p * 1.4,
-              obj.side
+              t * 0.15 + obj.stridePhase + p * 1.4
             );
           }
         }
       });
 
-      // Speed streaks when running at 1:55
       if (isRunning) {
         ctx.strokeStyle = '#fff';
         ctx.lineWidth = 1;
-        for (let i = 0; i < 14; i++) {
-          const ang = (i / 14) * Math.PI * 2;
+        for (let i = 0; i < 12; i++) {
+          const ang = (i / 12) * Math.PI * 2;
           ctx.beginPath();
-          ctx.moveTo(vanishX + Math.cos(ang) * 110, horizonY + Math.sin(ang) * 75);
+          ctx.moveTo(vanishX + Math.cos(ang) * 115, horizonY + Math.sin(ang) * 80);
           ctx.lineTo(vanishX + Math.cos(ang) * 260, horizonY + Math.sin(ang) * 180);
           ctx.stroke();
         }
@@ -1113,12 +1056,16 @@
       ctx.restore();
     }
 
-    // Third-person Floating Under Stars (Realistic Proportioned Figure, NOT stick figure)
     function drawFloatingStarScene(t) {
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, RENDER_W, RENDER_H);
 
-      // Stars
+      if (skyAsset.loaded) {
+        const driftY = Math.sin(t * 0.025) * 8;
+        drawCoverImage(skyAsset, 0.5, 1.06, 0, driftY);
+        return;
+      }
+
       ctx.fillStyle = '#fff';
       stars.forEach(s => {
         s.y -= s.speed;
@@ -1126,18 +1073,8 @@
         ctx.fillRect(s.x, s.y, s.size, s.size);
       });
 
-      // Crescent Moon with soft dithered halo
       const moonX = RENDER_W * 0.78;
       const moonY = RENDER_H * 0.22;
-      const moonGlow = ctx.createRadialGradient(moonX, moonY, 12, moonX, moonY, 65);
-      moonGlow.addColorStop(0, 'rgba(255,255,255,0.9)');
-      moonGlow.addColorStop(0.35, 'rgba(130,130,130,0.35)');
-      moonGlow.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = moonGlow;
-      ctx.beginPath();
-      ctx.arc(moonX, moonY, 65, 0, Math.PI * 2);
-      ctx.fill();
-
       ctx.fillStyle = '#fff';
       ctx.beginPath();
       ctx.arc(moonX, moonY, 22, 0, Math.PI * 2);
@@ -1147,7 +1084,6 @@
       ctx.arc(moonX - 8, moonY - 5, 19, 0, Math.PI * 2);
       ctx.fill();
 
-      // Realistic Drifting Human Silhouette
       const floatY = RENDER_H * 0.54 + Math.sin(t * 0.028) * 14;
       const floatAngle = Math.sin(t * 0.018) * 0.12 - 0.22;
 
@@ -1155,20 +1091,10 @@
       ctx.translate(RENDER_W * 0.46, floatY);
       ctx.rotate(floatAngle);
 
-      // Soft rim aura
-      const aura = ctx.createRadialGradient(0, 0, 8, 0, 0, 75);
-      aura.addColorStop(0, 'rgba(180,180,180,0.35)');
-      aura.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = aura;
-      ctx.beginPath();
-      ctx.arc(0, 0, 75, 0, Math.PI * 2);
-      ctx.fill();
-
       ctx.fillStyle = '#050505';
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 1.6;
 
-      // Head & floating hair strands
       ctx.beginPath();
       ctx.arc(-36, -6, 11, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
@@ -1180,7 +1106,6 @@
       ctx.quadraticCurveTo(-58, -6, -64, 2);
       ctx.stroke();
 
-      // Torso / Jacket silhouette
       ctx.beginPath();
       ctx.moveTo(-24, -12);
       ctx.quadraticCurveTo(-4, -15, 18, -9);
@@ -1189,7 +1114,6 @@
       ctx.closePath();
       ctx.fill(); ctx.stroke();
 
-      // Floating Arms (full sleeves, not stick lines)
       ctx.beginPath();
       ctx.moveTo(-16, -11);
       ctx.quadraticCurveTo(-24, -26, -34, -34);
@@ -1204,7 +1128,6 @@
       ctx.quadraticCurveTo(-12, 26, -6, 9);
       ctx.fill(); ctx.stroke();
 
-      // Floating Legs (relaxed bent knees)
       ctx.beginPath();
       ctx.moveTo(18, -8);
       ctx.quadraticCurveTo(38, -14, 56, -10);
@@ -1237,12 +1160,13 @@
       frame++;
 
       if (ytReady && ytPlayer && (currentState === STATE.WALKING || currentState === STATE.RUNNING || currentState === STATE.FLOATING)) {
-        const curSec = ytPlayer.getCurrentTime() || 0;
-        const mins = String(Math.floor(curSec / 60)).padStart(2, '0');
-        const secs = String(Math.floor(curSec % 60)).padStart(2, '0');
+        const rawSec = ytPlayer.getCurrentTime() || 0;
+        const curSec = Math.max(0, rawSec + lyricOffset);
+        const mins = String(Math.floor(rawSec / 60)).padStart(2, '0');
+        const secs = String(Math.floor(rawSec % 60)).padStart(2, '0');
         document.getElementById('time-display').textContent = `${mins}:${secs} / 03:18`;
 
-        // Sync English lyrics from the very start
+        // Sync Roar Lyrics immediately
         for (let i = lyricsTimeline.length - 1; i >= 0; i--) {
           if (curSec >= lyricsTimeline[i].time) {
             document.getElementById('lyric-en').textContent = lyricsTimeline[i].en;
@@ -1250,11 +1174,11 @@
           }
         }
 
-        if (curSec >= RUN_START_SEC && curSec < BLINK_START_SEC && currentState === STATE.WALKING) {
+        if (rawSec >= RUN_START_SEC && rawSec < BLINK_START_SEC && currentState === STATE.WALKING) {
           currentState = STATE.RUNNING;
         }
 
-        if (curSec >= BLINK_START_SEC && !hasTriggeredBlink) {
+        if (rawSec >= BLINK_START_SEC && !hasTriggeredBlink) {
           hasTriggeredBlink = true;
           playDoubleBlinkTransition();
         }
