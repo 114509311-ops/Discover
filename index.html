@@ -24,7 +24,6 @@
       overflow: hidden;
     }
 
-    /* 主畫布：原汁原味高清呈現插畫與動態層 */
     #scene-canvas {
       position: fixed;
       inset: 0;
@@ -110,7 +109,7 @@
       50% { opacity: 0.15; }
     }
 
-    /* Rooftop CD Player Hotspot (Aligned to Walkman on left leg in rooftop.jpg) */
+    /* Rooftop CD Player Hotspot */
     #rooftop-hotspot {
       position: fixed;
       left: 42%;
@@ -531,7 +530,8 @@
       return obj;
     }
 
-        const rooftopAsset = loadAsset('rooftop.jpg.PNG');
+    // Matched directly to your uploaded GitHub filenames
+    const rooftopAsset = loadAsset('rooftop.jpg.PNG');
     const streetAsset  = loadAsset('street.jpg.PNG');
     const skyAsset     = loadAsset('sky.jpg.PNG');
 
@@ -801,9 +801,6 @@
       }
     }
 
-    // ==========================================
-    // High-Resolution Canvas Engine (Preserves Crisp Line-Art + Halftone)
-    // ==========================================
     const canvas = document.getElementById('scene-canvas');
     const ctx = canvas.getContext('2d');
 
@@ -835,7 +832,6 @@
       ctx.drawImage(img, x, y, drawW, drawH);
     }
 
-    // Passing Silhouette Groups matching the exact art style of street.jpg
     const passingGroups = Array.from({ length: 10 }, (_, i) => {
       const groupPatterns = [1, 2, 1, 3, 2, 4];
       return {
@@ -855,20 +851,14 @@
 
     let frame = 0;
 
-    // 1. Rooftop Scene (Crisp illustration rendering)
     function drawRooftopScene(W, H) {
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, W, H);
       if (rooftopAsset.loaded) {
         drawCoverImage(rooftopAsset, W, H, 0.72, 1.0);
-      } else {
-        ctx.fillStyle = '#fff';
-        ctx.font = '14px monospace';
-        ctx.fillText('Upload rooftop.jpg & street.jpg to GitHub', 30, H / 2);
       }
     }
 
-    // Draw Manga/Halftone Style Black Silhouette with Crisp White Rim Outline (matches street.jpg)
     function drawHalftoneSilhouette(x, groundY, h, phase) {
       const w = h * 0.31;
       const step = Math.sin(phase) * (w * 0.32);
@@ -878,7 +868,6 @@
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = Math.max(1.2, h * 0.018);
 
-      // Head
       const headR = h * 0.082;
       const headY = groundY - h + headR;
       ctx.beginPath();
@@ -886,7 +875,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Jacket / Coat
       const shoulderY = headY + headR * 1.08;
       const hipY = groundY - h * 0.42;
       ctx.beginPath();
@@ -898,7 +886,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Striding Legs
       ctx.beginPath();
       ctx.moveTo(x - w * 0.32, hipY);
       ctx.lineTo(x - w * 0.25 + step, groundY);
@@ -915,13 +902,11 @@
       ctx.restore();
     }
 
-    // 2. Street Walking & 1:55 Running Scene (Using street.jpg + dynamic movement & passing crowds)
     function drawStreetScene(W, H, t, isRunning) {
       const speed = isRunning ? 0.018 : 0.0045;
       const bobY = Math.sin(t * (isRunning ? 0.35 : 0.13)) * (isRunning ? 14 : 4);
       const shakeX = isRunning ? (Math.random() - 0.5) * 8 : 0;
 
-      // Forward looping zoom cycle on street.jpg to simulate continuous forward walking/running
       const cycle = (t * (isRunning ? 0.012 : 0.003)) % 1;
       const zoom = 1.04 + cycle * (isRunning ? 0.18 : 0.08);
 
@@ -933,7 +918,6 @@
         drawCoverImage(streetAsset, W, H, 0.52, zoom, shakeX, bobY);
       }
 
-      // Perspective vanishing point aligned to the road center of street.jpg
       const vanishX = W * 0.56;
       const horizonY = H * 0.56;
 
@@ -964,7 +948,6 @@
         }
       });
 
-      // Manga speed lines when running at 1:55
       if (isRunning) {
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
         ctx.lineWidth = 1.5;
@@ -980,7 +963,6 @@
       ctx.restore();
     }
 
-    // 3. Third-Person Floating Under Stars (2:40 - End, matching crisp black/white illustration aesthetic)
     function drawFloatingSkyScene(W, H, t) {
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, W, H);
@@ -991,7 +973,6 @@
         return;
       }
 
-      // Crisp stars & halftone crescent moon
       ctx.fillStyle = '#fff';
       stars.forEach(s => {
         s.y -= s.speed;
@@ -1012,7 +993,6 @@
       ctx.arc(moonX - 12, moonY - 7, 30, 0, Math.PI * 2);
       ctx.fill();
 
-      // Detailed Proportioned Floating Silhouette
       const floatY = H * 0.52 + Math.sin(t * 0.026) * 16;
       const floatAngle = Math.sin(t * 0.018) * 0.1 - 0.2;
       const sc = Math.min(W, H) / 420;
@@ -1026,7 +1006,6 @@
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 2;
 
-      // Head & flowing hair
       ctx.beginPath();
       ctx.arc(-42, -8, 14, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
@@ -1038,7 +1017,6 @@
       ctx.quadraticCurveTo(-70, -8, -78, 4);
       ctx.stroke();
 
-      // Torso / Oversized Jacket
       ctx.beginPath();
       ctx.moveTo(-28, -15);
       ctx.quadraticCurveTo(-4, -19, 22, -11);
@@ -1047,7 +1025,6 @@
       ctx.closePath();
       ctx.fill(); ctx.stroke();
 
-      // Arms
       ctx.beginPath();
       ctx.moveTo(-18, -13);
       ctx.quadraticCurveTo(-28, -32, -40, -42);
@@ -1062,7 +1039,6 @@
       ctx.quadraticCurveTo(-14, 32, -7, 11);
       ctx.fill(); ctx.stroke();
 
-      // Legs
       ctx.beginPath();
       ctx.moveTo(22, -10);
       ctx.quadraticCurveTo(46, -18, 68, -12);
