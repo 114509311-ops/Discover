@@ -108,35 +108,35 @@
       50% { opacity: 0; }
     }
 
-    /* 第一視角頂樓：隨身聽點擊熱區（對準畫面下方雙手捧著的 CD 機） */
+    /* 頂樓隨身聽點擊熱區 */
     #rooftop-hotspot {
       position: fixed;
       left: 50%;
-      top: 72%;
-      width: 170px;
-      height: 130px;
+      top: 76%;
+      width: 200px;
+      height: 140px;
       transform: translate(-50%, -50%);
-      border: 1px dashed rgba(255, 255, 255, 0.55);
-      border-radius: 20px;
+      border: 2px dashed rgba(255, 255, 255, 0.7);
+      border-radius: 24px;
       display: none;
       align-items: flex-end;
       justify-content: center;
-      padding-bottom: 8px;
+      padding-bottom: 12px;
       animation: pulse 2s infinite;
       z-index: 15;
     }
 
     #rooftop-hotspot span {
       white-space: nowrap;
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       background: #000;
-      padding: 2px 8px;
+      padding: 3px 10px;
       border: 1px solid #fff;
     }
 
     @keyframes pulse {
-      0%, 100% { border-color: rgba(255, 255, 255, 0.3); }
-      50% { border-color: rgba(255, 255, 255, 1); }
+      0%, 100% { transform: translate(-50%, -50%) scale(0.96); opacity: 0.5; }
+      50% { transform: translate(-50%, -50%) scale(1.05); opacity: 1; }
     }
 
     /* 畫面 2：CD 隨身聽拖放介面 */
@@ -324,12 +324,16 @@
       transition: opacity 1.2s ease;
     }
 
+    /* 將 YouTube Player 維持在畫面極小角落，防止行動端被封鎖 */
     #yt-container {
       position: fixed;
-      width: 1px;
-      height: 1px;
-      opacity: 0.01;
+      bottom: -100px;
+      right: -100px;
+      width: 40px;
+      height: 40px;
+      opacity: 0.05;
       pointer-events: none;
+      z-index: 1;
     }
 
     #demo-controls {
@@ -360,7 +364,7 @@
     <div class="blink-text">Tap screen to start</div>
   </div>
 
-  <!-- 第一視角頂樓：雙手隨身聽點擊熱區 -->
+  <!-- 第一視角頂樓：點擊隨身聽熱區 -->
   <div id="rooftop-hotspot" class="interactive">
     <span>[ TAP CD PLAYER ]</span>
   </div>
@@ -464,17 +468,20 @@
 
     function onYouTubeIframeAPIReady() {
       ytPlayer = new YT.Player('yt-player', {
-        height: '100',
-        width: '100',
+        height: '40',
+        width: '40',
         videoId: 'SD5engyV4hU',
         playerVars: {
           playsinline: 1,
           controls: 0,
           disablekb: 1,
-          rel: 0
+          rel: 0,
+          autoplay: 0
         },
         events: {
-          onReady: () => { ytReady = true; },
+          onReady: () => { 
+            ytReady = true; 
+          },
           onStateChange: (e) => {
             if (e.data === YT.PlayerState.ENDED &&
                (currentState === STATE.WALKING || currentState === STATE.RUNNING || currentState === STATE.FLOATING)) {
@@ -531,6 +538,13 @@
     document.getElementById('screen-start').addEventListener('click', () => {
       initAmbientSound();
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      
+      // 關鍵：在玩家點擊 Start 手勢當下立刻觸發 YouTube 解鎖 (Play then Pause)
+      if (ytReady && ytPlayer) {
+        ytPlayer.playVideo();
+        setTimeout(() => { ytPlayer.pauseVideo(); }, 150);
+      }
+
       document.getElementById('screen-start').style.display = 'none';
       enterRooftop();
     });
@@ -618,6 +632,12 @@
         return;
       }
 
+      // 關鍵：在玩家放開 CD 的這一次手勢當下立刻直接呼叫 playVideo()
+      if (ytReady && ytPlayer) {
+        ytPlayer.seekTo(0, true);
+        ytPlayer.playVideo();
+      }
+
       const curtain = document.getElementById('fade-curtain');
       setTimeout(() => {
         curtain.style.opacity = '1';
@@ -633,10 +653,6 @@
         document.getElementById('demo-controls').style.display = 'flex';
         document.getElementById('lyric-box').style.display = 'block';
 
-        if (ytReady) {
-          ytPlayer.seekTo(0, true);
-          ytPlayer.playVideo();
-        }
         curtain.style.opacity = '0';
       }, 1650);
     }
@@ -673,7 +689,7 @@
     function triggerGlitchEnding() {
       if (currentState === STATE.GLITCH) return;
       currentState = STATE.GLITCH;
-      if (ytReady) ytPlayer.pauseVideo();
+      if (ytReady && ytPlayer) ytPlayer.pauseVideo();
       playStaticSound(1.5);
       document.getElementById('lyric-box').style.display = 'none';
       document.getElementById('playing-ui').style.display = 'none';
@@ -685,13 +701,13 @@
     }
 
     function resetToRooftop(withGlitch) {
-      if (ytReady) ytPlayer.pauseVideo();
+      if (ytReady && ytPlayer) ytPlayer.pauseVideo();
       if (withGlitch) triggerGlitchEnding();
       else enterRooftop();
     }
 
     function seekTo(sec) {
-      if (!ytReady) return;
+      if (!ytReady || !ytPlayer) return;
       ytPlayer.seekTo(sec, true);
       ytPlayer.playVideo();
       if (sec < RUN_START_SEC) {
@@ -704,7 +720,7 @@
     }
 
     // ==========================================
-    // 6. 乾淨線稿 + 局部 1-Bit 點陣渲染引擎
+    // 6. 1-Bit 點陣渲染引擎
     // ==========================================
     const canvas = document.getElementById('dither-canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -728,7 +744,6 @@
         for (let x = 0; x < RENDER_W; x++) {
           const idx = (y * RENDER_W + x) * 4;
           const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
-          // 提高暗部截止閾值，讓純黑背景保持乾淨無雜點
           if (lum < 18) {
             data[idx] = data[idx + 1] = data[idx + 2] = 0;
           } else {
@@ -741,14 +756,12 @@
       ctx.putImageData(imgData, 0, 0);
     }
 
-    // 頂樓往下俯瞰的樓下小行人
     const pedestriansBelow = [
       { x: 40,  y: 78, vx:  0.18, dir: 1 },
       { x: 290, y: 92, vx: -0.14, dir: -1 },
       { x: 150, y: 84, vx:  0.11, dir: 1 }
     ];
 
-    // 夜街行走物件池
     const streetObjects = Array.from({ length: 14 }, (_, i) => ({
       z: (i + 1) / 14,
       side: i % 2 === 0 ? -1 : 1,
@@ -777,31 +790,23 @@
       }
     });
 
-    // ==========================================
-    // 全新設計：第一視角坐在頂樓邊緣往下看（乾淨俐落線稿風）
-    // ==========================================
     function drawRooftopFirstPersonScene(t) {
-      // 1. 純黑背景（乾淨無雜點）
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, RENDER_W, RENDER_H);
 
-      // 2. 俯瞰下方馬路與人行道線條（畫面中上半部）
       ctx.strokeStyle = '#666';
       ctx.lineWidth = 1;
-      // 馬路邊緣線與人行道
       ctx.beginPath();
       ctx.moveTo(0, 62);  ctx.lineTo(RENDER_W, 62);
       ctx.moveTo(0, 108); ctx.lineTo(RENDER_W, 108);
       ctx.stroke();
 
-      // 馬路虛線
       ctx.setLineDash([10, 12]);
       ctx.beginPath();
       ctx.moveTo(0, 85); ctx.lineTo(RENDER_W, 85);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 對街屋頂微弱輪廓與幾點窗光
       ctx.strokeStyle = '#444';
       ctx.strokeRect(20, 12, 85, 38);
       ctx.strokeRect(245, 16, 95, 34);
@@ -810,32 +815,27 @@
       ctx.fillRect(72, 30, 6, 4);
       ctx.fillRect(268, 26, 6, 4);
 
-      // 3. 樓下緩緩走過的小行人（俯瞰視角小剪影＋微弱路燈光圈）
       pedestriansBelow.forEach(p => {
         p.x += p.vx;
         if (p.x > RENDER_W + 15) p.x = -15;
         if (p.x < -15) p.x = RENDER_W + 15;
 
         const step = Math.sin(t * 0.1 + p.x) * 1.2;
-        // 地上微弱投影
         ctx.fillStyle = '#333';
         ctx.beginPath();
         ctx.ellipse(p.x, p.y + 7, 5, 2, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 小行人白色線條輪廓
         ctx.fillStyle = '#fff';
         ctx.beginPath();
-        ctx.arc(p.x, p.y - 3 + step * 0.3, 2.2, 0, Math.PI * 2); // 頭
+        ctx.arc(p.x, p.y - 3 + step * 0.3, 2.2, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillRect(p.x - 1.5, p.y, 3, 6); // 身體
+        ctx.fillRect(p.x - 1.5, p.y, 3, 6);
       });
 
-      // 4. 頂樓水泥女兒牆邊緣（畫面中下方，形成強烈的高處俯瞰空間感）
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 132, RENDER_W, 108);
 
-      // 水泥牆頂面（帶一點細膩點陣質感區分高低差）
       ctx.fillStyle = '#282828';
       ctx.fillRect(0, 132, RENDER_W, 24);
 
@@ -846,20 +846,16 @@
       ctx.moveTo(0, 156); ctx.lineTo(RENDER_W, 156);
       ctx.stroke();
 
-      // 5. 第一視角：坐在邊緣往下垂的雙腿/鞋尖
       ctx.fillStyle = '#000';
       ctx.strokeStyle = '#888';
       ctx.lineWidth = 1.5;
-      // 左腳與右腳鞋尖從水泥牆緣伸出
       ctx.strokeRect(112, 148, 22, 34);
       ctx.strokeRect(226, 148, 22, 34);
 
-      // 6. 第一視角特寫：雙手捧著 CD 隨身聽與裡面的光碟
       const floatY = Math.sin(t * 0.04) * 1.5;
       const cx = RENDER_W / 2;
       const cy = 176 + floatY;
 
-      // 隨身聽外殼（圓角方形，純黑底＋俐落白線）
       ctx.fillStyle = '#000';
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 2;
@@ -868,14 +864,12 @@
       ctx.fill();
       ctx.stroke();
 
-      // 隨身聽透明圓窗與裡面的 CD 光碟
       ctx.fillStyle = '#222';
       ctx.beginPath();
       ctx.arc(cx, cy - 2, 27, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // 旋轉的 CD 反光扇形線條
       const angle = t * 0.05;
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 1.5;
@@ -886,20 +880,17 @@
       ctx.arc(cx, cy - 2, 19, angle + Math.PI, angle + Math.PI + 1.1);
       ctx.stroke();
 
-      // CD 中心孔
       ctx.fillStyle = '#000';
       ctx.beginPath();
       ctx.arc(cx, cy - 2, 6, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // 隨身聽下方小按鈕與耳機線
       ctx.fillStyle = '#fff';
       ctx.fillRect(cx - 22, cy + 29, 8, 3);
       ctx.fillRect(cx - 4,  cy + 29, 8, 3);
       ctx.fillRect(cx + 14, cy + 29, 8, 3);
 
-      // 從右側接出來的耳機線往上延伸（連接到玩家耳朵）
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -907,15 +898,12 @@
       ctx.bezierCurveTo(cx + 75, cy - 15, cx + 65, cy + 45, cx + 95, cy + 70);
       ctx.stroke();
 
-      // 左右雙手握住隨身聽兩側的簡潔線條
       ctx.fillStyle = '#000';
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 2;
-      // 左手
       ctx.beginPath();
       ctx.roundRect(cx - 58, cy - 12, 16, 36, 8);
       ctx.fill(); ctx.stroke();
-      // 右手
       ctx.beginPath();
       ctx.roundRect(cx + 42, cy - 12, 16, 36, 8);
       ctx.fill(); ctx.stroke();
@@ -935,7 +923,6 @@
       const horizonY = 112;
       const vanishX = RENDER_W / 2;
 
-      // 乾淨的道路透視邊線
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -943,7 +930,6 @@
       ctx.moveTo(vanishX + 16, horizonY); ctx.lineTo(RENDER_W + 40, RENDER_H + 10);
       ctx.stroke();
 
-      // 道路虛線
       ctx.strokeStyle = '#888';
       ctx.setLineDash([8, 10]);
       ctx.beginPath();
@@ -974,7 +960,6 @@
           ctx.lineWidth = 1.5;
           ctx.fillRect(obj.side > 0 ? x : x - w, y - h, w, h);
           ctx.strokeRect(obj.side > 0 ? x : x - w, y - h, w, h);
-          // 店家亮窗
           ctx.fillStyle = '#666';
           ctx.fillRect(obj.side > 0 ? x + 4 : x - w + 4, y - h * 0.65, w - 8, h * 0.4);
         } else if (obj.type === 'person') {
@@ -1030,7 +1015,6 @@
         ctx.fillRect(s.x, s.y, s.size, s.size);
       });
 
-      // 彎月
       ctx.fillStyle = '#fff';
       ctx.beginPath();
       ctx.arc(285, 55, 22, 0, Math.PI * 2);
@@ -1081,7 +1065,7 @@
     function renderLoop() {
       frame++;
 
-      if (ytReady && (currentState === STATE.WALKING || currentState === STATE.RUNNING || currentState === STATE.FLOATING)) {
+      if (ytReady && ytPlayer && (currentState === STATE.WALKING || currentState === STATE.RUNNING || currentState === STATE.FLOATING)) {
         const curSec = ytPlayer.getCurrentTime() || 0;
         const mins = String(Math.floor(curSec / 60)).padStart(2, '0');
         const secs = String(Math.floor(curSec % 60)).padStart(2, '0');
