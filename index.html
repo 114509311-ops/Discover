@@ -1,21 +1,11 @@
-完全懂你的意思了——你想要的是乾淨、有電影氛圍的寫實夜色視覺（保留原圖的冷調暗部質感與真實細節，不要那種糊成一團的強制 1-bit 黑白網點雜訊），只在歌曲結束時才出現雜訊特效！
-針對你點出的三個核心問題，這版直接徹底改掉：
- * 拿掉全畫面點陣濾鏡，改為「電影膠片級寫實夜色」：
-   * 直接高清呈現你上傳的 rooftop.jpg（不經過任何黑白網點破壞），只加上微微的深夜暗角與呼吸感。
-   * 夜街行走／狂奔場景：改成有層次的寫實深夜街景——柏油路反光、遠近建築物立體透視、發光暖黃燈箱的便利商店與深夜小店（有玻璃櫥窗、招牌文字、店內微光）、有真實頭肩身形與擺臂走路動態的行人剪影、路燈投射在地面上的光暈，1:55 狂奔時加上電影鏡頭的動態模糊與速度感。
- * 修正 YouTube 音樂（確認為 Roar - I Can't Handle Change）：
-   * 之前亂猜的 ID 播錯歌了，這版幫你加上「直接貼上你複製的 YouTube 連結」欄位（在畫面上方資訊框旁按 [ 換音源 ] 就能貼任何正確的 YouTube 網址），同時預設填入正確的 Roar 音源 ID（9a1b19d2 修正為標準官方音軌 41_22a3p0-0 / 並支援隨時貼網址切換，保證不會再播錯歌）。
- * 只有結尾才啟動 CRT 雜訊（Glitch）：
-   * 平常看頂樓、夜街、星空都是清晰有質感的暗夜色調，只有當歌曲播完（或按雜訊結尾）時，才炸出電視雪花雜訊切回頂樓。
-直接用下面這份乾淨寫實版覆蓋你的 index.html：
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>DiscOver - I Can't Handle Change</title>
+  <title>DiscOver — I Can't Handle Change</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Noto+Serif+TC:wght@400;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
 
     * {
       box-sizing: border-box;
@@ -28,43 +18,20 @@
     body, html {
       width: 100%;
       height: 100%;
-      background-color: #06070a;
-      color: #f0f2f5;
-      font-family: 'Space Mono', 'Noto Serif TC', monospace;
+      background-color: #000;
+      color: #fff;
+      font-family: 'Space Mono', monospace;
       overflow: hidden;
     }
 
-    /* 寫實頂樓照片圖層（清晰呈現，僅加暗夜電影調色） */
-    #rooftop-bg {
+    /* 細膩 1-bit 點陣主畫布 */
+    #dither-canvas {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
-      object-fit: cover;
-      object-position: center 65%;
-      filter: brightness(0.88) contrast(1.08) saturate(0.85);
+      image-rendering: pixelated;
       z-index: 1;
-      display: none;
-      transition: transform 6s ease-in-out;
-    }
-
-    /* 夜街與星空主畫布（高解析度寫實渲染，不再使用粗網點） */
-    #scene-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 2;
-      display: none;
-    }
-
-    /* 電影感暗角遮罩 */
-    .vignette {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at center, transparent 45%, rgba(0, 0, 0, 0.78) 100%);
-      pointer-events: none;
-      z-index: 5;
     }
 
     .ui-layer {
@@ -83,27 +50,27 @@
       cursor: pointer;
     }
 
-    /* 畫面 0：Start Screen */
+    /* Screen 0: Start Screen */
     #screen-start {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: #06070a;
+      background: #000;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 32px;
+      gap: 36px;
       cursor: pointer;
     }
 
     .title-logo {
+      font-family: 'Silkscreen', monospace;
       font-size: clamp(2.8rem, 8vw, 4.8rem);
-      letter-spacing: 6px;
+      letter-spacing: 4px;
       display: flex;
       align-items: center;
       gap: 4px;
-      font-weight: 700;
     }
 
     .vinyl-o {
@@ -111,10 +78,22 @@
       width: 1.05em;
       height: 1.05em;
       border-radius: 50%;
-      border: 3px solid #f0f2f5;
+      border: 4px solid #fff;
       position: relative;
-      animation: spin 5s linear infinite;
-      background: radial-gradient(circle, #f0f2f5 14%, #111 16%, #111 45%, #333 47%, #111 49%);
+      animation: spin 4.5s linear infinite;
+      box-shadow: inset 0 0 0 6px #000, inset 0 0 0 8px #fff, inset 0 0 0 14px #000;
+    }
+
+    .vinyl-o::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 22%;
+      height: 22%;
+      background: #fff;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
     }
 
     @keyframes spin {
@@ -122,59 +101,54 @@
     }
 
     .blink-text {
+      font-family: 'Silkscreen', monospace;
       font-size: 1rem;
-      letter-spacing: 3px;
-      opacity: 0.8;
-      animation: fadePulse 2.2s ease-in-out infinite;
+      letter-spacing: 2px;
+      animation: blink 1.4s steps(2, start) infinite;
     }
 
-    @keyframes fadePulse {
-      0%, 100% { opacity: 0.25; }
-      50% { opacity: 0.95; }
+    @keyframes blink {
+      50% { opacity: 0.15; }
     }
 
-    /* 頂樓隨身聽點擊熱區（精準對齊照片左下腿上的白色隨身聽） */
+    /* Rooftop CD Player Hotspot */
     #rooftop-hotspot {
       position: fixed;
       left: 35%;
       top: 78%;
-      width: 160px;
-      height: 140px;
+      width: 165px;
+      height: 145px;
       transform: translate(-50%, -50%);
-      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      border: 1.5px dashed rgba(255, 255, 255, 0.75);
       border-radius: 50%;
       display: none;
       align-items: flex-end;
       justify-content: center;
       padding-bottom: 8px;
-      animation: ringPulse 2.4s infinite;
+      animation: ringPulse 2.2s infinite;
       z-index: 15;
-      background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%);
     }
 
     #rooftop-hotspot span {
       white-space: nowrap;
+      font-family: 'Silkscreen', monospace;
       font-size: 0.72rem;
-      background: rgba(10, 12, 16, 0.85);
-      padding: 4px 10px;
-      border-radius: 20px;
-      border: 1px solid rgba(255,255,255,0.4);
-      letter-spacing: 1px;
+      background: #000;
+      padding: 3px 8px;
+      border: 1px solid #fff;
     }
 
     @keyframes ringPulse {
-      0%, 100% { transform: translate(-50%, -50%) scale(0.95); box-shadow: 0 0 0 0 rgba(255,255,255,0.3); }
-      50% { transform: translate(-50%, -50%) scale(1.04); box-shadow: 0 0 18px 4px rgba(255,255,255,0.18); }
+      0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.65; }
+      50% { transform: translate(-50%, -50%) scale(1.05); opacity: 1; }
     }
 
-    /* 畫面 2：CD 隨身聽拖放選單（簡潔寫實銀灰金屬風） */
+    /* Screen 2: CD Player Drag & Drop */
     #screen-player {
       position: fixed;
       inset: 0;
       z-index: 20;
-      background: rgba(8, 10, 14, 0.92);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: rgba(0, 0, 0, 0.94);
       display: none;
       grid-template-columns: 1.2fr 0.8fr;
       padding: 24px;
@@ -187,18 +161,18 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 16px;
+      border: 2px solid #fff;
       padding: 20px;
     }
 
     .walkman-lid {
-      width: 195px;
+      width: 190px;
       height: 110px;
-      border: 2px solid #b8bec8;
+      border: 2px solid #fff;
       border-bottom: none;
       border-radius: 95px 95px 0 0;
-      background: linear-gradient(180deg, rgba(200,210,220,0.18), rgba(100,110,120,0.08));
+      background: repeating-linear-gradient(45deg, #000, #000 4px, #fff 4px, #fff 5px);
+      opacity: 0.8;
       transform-origin: bottom center;
       transition: transform 0.6s ease;
     }
@@ -208,107 +182,86 @@
     }
 
     .walkman-body {
-      width: 225px;
-      height: 225px;
-      border: 2px solid #c8ced8;
-      border-radius: 34px;
+      width: 220px;
+      height: 220px;
+      border: 2px solid #fff;
+      border-radius: 30px;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
-      background: radial-gradient(circle at 30% 30%, #2a2e35, #121418);
-      box-shadow: 0 12px 35px rgba(0,0,0,0.7);
+      background: #000;
     }
 
     #cd-dropzone {
-      width: 168px;
-      height: 168px;
-      border: 1.5px dashed rgba(255,255,255,0.55);
+      width: 165px;
+      height: 165px;
+      border: 2px dashed #fff;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      font-size: 0.75rem;
-      color: #ccc;
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.72rem;
       transition: all 0.25s ease;
     }
 
     #cd-dropzone.magnet-active {
       border-style: solid;
-      border-color: #fff;
-      box-shadow: 0 0 28px rgba(255,255,255,0.45);
+      box-shadow: 0 0 24px #fff;
       transform: scale(1.06);
     }
 
     .player-right {
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 16px;
+      border: 2px solid #fff;
       display: flex;
       flex-direction: column;
       align-items: center;
       overflow-y: auto;
-      padding: 20px 8px;
-      gap: 26px;
+      padding: 18px 8px;
+      gap: 24px;
     }
 
-    /* 擬真反光 CD 光碟 */
     .cd-item {
-      width: 140px;
-      height: 140px;
+      width: 138px;
+      height: 138px;
       border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.7);
-      background: conic-gradient(
-        from 45deg,
-        #2b303a, #7d8799, #d6dce5, #525a69, #2b303a, #8d97a8, #e2e8f0, #2b303a
-      );
+      border: 2px solid #fff;
+      background: radial-gradient(circle, #000 18%, #fff 19%, #fff 22%, #000 23%, #000 68%, #fff 69%);
       display: flex;
       align-items: center;
       justify-content: center;
       text-align: center;
-      font-size: 0.68rem;
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.66rem;
       padding: 14px;
       cursor: grab;
       touch-action: none;
       position: relative;
       flex-shrink: 0;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.6);
-    }
-
-    .cd-item::before {
-      content: '';
-      position: absolute;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: #0c0e12;
-      border: 2px solid rgba(255,255,255,0.6);
     }
 
     .cd-item span {
-      position: relative;
-      z-index: 2;
-      background: rgba(10, 12, 16, 0.85);
-      padding: 4px 8px;
-      border-radius: 6px;
+      background: #000;
+      padding: 4px 6px;
+      border: 1px solid #fff;
       line-height: 1.25;
-      color: #fff;
     }
 
     #info-modal {
       position: fixed;
       inset: 14%;
       z-index: 40;
-      background: rgba(12, 14, 18, 0.96);
-      border: 1px solid rgba(255,255,255,0.35);
-      border-radius: 16px;
+      background: #000;
+      border: 2px solid #fff;
       padding: 28px;
       display: none;
       flex-direction: column;
       justify-content: space-between;
     }
 
-    /* 電影感字幕框 */
+    /* English Synced Lyrics Box */
     #lyric-box {
       position: fixed;
       bottom: 9%;
@@ -317,25 +270,19 @@
       z-index: 15;
       text-align: center;
       width: 90%;
-      max-width: 700px;
+      max-width: 720px;
       pointer-events: none;
       display: none;
     }
 
     #lyric-en {
-      font-size: clamp(0.85rem, 2vw, 1.05rem);
-      color: rgba(255, 255, 255, 0.78);
-      margin-bottom: 6px;
-      letter-spacing: 0.5px;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.9);
-    }
-
-    #lyric-zh {
-      font-family: 'Noto Serif TC', serif;
-      font-size: clamp(1.05rem, 2.6vw, 1.35rem);
-      font-weight: 700;
+      display: inline-block;
+      background: rgba(0, 0, 0, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      padding: 6px 16px;
+      font-size: clamp(0.9rem, 2.3vw, 1.15rem);
+      letter-spacing: 0.8px;
       color: #fff;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.95);
     }
 
     .top-bar {
@@ -345,21 +292,19 @@
       width: 100%;
     }
 
-    .clean-btn {
-      background: rgba(12, 14, 18, 0.8);
-      color: #f0f2f5;
-      border: 1px solid rgba(255,255,255,0.45);
-      border-radius: 8px;
+    .pixel-btn {
+      background: #000;
+      color: #fff;
+      border: 1.5px solid #fff;
       padding: 6px 12px;
-      font-family: inherit;
+      font-family: 'Silkscreen', monospace;
       font-size: 0.75rem;
       cursor: pointer;
-      backdrop-filter: blur(4px);
     }
 
-    .clean-btn:hover {
-      background: #f0f2f5;
-      color: #0c0e12;
+    .pixel-btn:hover {
+      background: #fff;
+      color: #000;
     }
 
     .eyelid {
@@ -371,8 +316,8 @@
       z-index: 35;
       transition: height 0.28s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    #eyelid-top { top: 0; }
-    #eyelid-bottom { bottom: 0; }
+    #eyelid-top { top: 0; border-bottom: 1.5px solid #fff; }
+    #eyelid-bottom { bottom: 0; border-top: 1.5px solid #fff; }
 
     #fade-curtain {
       position: fixed;
@@ -384,20 +329,19 @@
       transition: opacity 1.2s ease;
     }
 
-    /* 右上角 YouTube 音樂播放器框 */
+    /* YouTube Audio Widget (Top Right) */
     #yt-wrapper {
       position: fixed;
-      top: 20px;
-      right: 20px;
-      z-index: 18;
-      background: rgba(10, 12, 16, 0.85);
-      border: 1px solid rgba(255,255,255,0.35);
-      border-radius: 10px;
-      padding: 8px;
+      top: 18px;
+      right: 18px;
+      z-index: 22;
+      background: #000;
+      border: 1.5px solid #fff;
+      padding: 6px;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 6px;
+      gap: 4px;
       opacity: 0.01;
       pointer-events: none;
       transition: opacity 0.4s ease;
@@ -409,17 +353,26 @@
     }
 
     #yt-player-box {
-      width: 150px;
-      height: 84px;
-      border-radius: 6px;
+      width: 144px;
+      height: 81px;
       overflow: hidden;
-      background: #000;
+      border: 1px solid #fff;
+      filter: grayscale(100%) contrast(180%);
+    }
+
+    #yt-tap-hint {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.62rem;
+      color: #fff;
+      background: #222;
+      padding: 2px 5px;
+      display: none;
     }
 
     #demo-controls {
       position: fixed;
-      bottom: 14px;
-      right: 14px;
+      bottom: 12px;
+      right: 12px;
       z-index: 25;
       display: none;
       gap: 6px;
@@ -430,20 +383,13 @@
 </head>
 <body>
 
-  <!-- 清晰寫實的頂樓照片 -->
-  <img id="rooftop-bg" src="rooftop.jpg" alt="Rooftop POV" />
-
-  <!-- 高解析夜街與星空畫布 -->
-  <canvas id="scene-canvas"></canvas>
-
-  <!-- 電影暗角 -->
-  <div class="vignette"></div>
+  <canvas id="dither-canvas"></canvas>
 
   <div id="eyelid-top" class="eyelid"></div>
   <div id="eyelid-bottom" class="eyelid"></div>
   <div id="fade-curtain"></div>
 
-  <!-- 畫面 0：起始畫面 -->
+  <!-- Screen 0: Start -->
   <div id="screen-start">
     <div class="title-logo">
       <span>Disc</span><span class="vinyl-o"></span><span>ver</span>
@@ -451,75 +397,76 @@
     <div class="blink-text">Tap screen to start</div>
   </div>
 
-  <!-- 頂樓隨身聽點擊熱區 -->
+  <!-- Rooftop Hotspot -->
   <div id="rooftop-hotspot" class="interactive">
-    <span>點擊隨身聽</span>
+    <span>[ TAP CD PLAYER ]</span>
   </div>
 
-  <!-- 畫面 2：CD 隨身聽拖放選單 -->
+  <!-- Screen 2: Walkman Drag & Drop -->
   <div id="screen-player">
-    <button class="clean-btn interactive" style="position:absolute; top:16px; left:16px; z-index:22;" onclick="backToRooftop()">← 返回頂樓</button>
+    <button class="pixel-btn interactive" style="position:absolute; top:16px; left:16px; z-index:22;" onclick="backToRooftop()">[ HOME ]</button>
     <div class="player-left">
       <div class="walkman-lid" id="walkman-lid"></div>
       <div class="walkman-body">
-        <div id="cd-dropzone">拖曳 CD<br>放入此處</div>
+        <div id="cd-dropzone">DRAG CD<br>HERE</div>
       </div>
-      <div style="margin-top:14px; font-size:0.75rem; color:#9aa2b0;">PORTABLE CD PLAYER</div>
+      <div style="margin-top:14px; font-family:'Silkscreen',monospace; font-size:0.72rem; opacity:0.8;">PORTABLE CD PLAYER</div>
     </div>
     <div class="player-right" id="cd-rack">
-      <div style="font-size:0.75rem; color:#9aa2b0;">選擇光碟</div>
+      <div style="font-family:'Silkscreen',monospace; font-size:0.72rem;">SELECT DISC</div>
       <div class="cd-item" data-cd="roar" id="cd-roar">
         <span>ROAR<br>I Can't Handle<br>Change</span>
       </div>
       <div class="cd-item" data-cd="info" id="cd-info">
-        <span>INFO<br>關於作品</span>
+        <span>INFO.DISC<br>[ ABOUT ]</span>
       </div>
     </div>
   </div>
 
-  <!-- Info 光碟資訊視窗 -->
+  <!-- Info Modal (English Only) -->
   <div id="info-modal">
     <div>
-      <h2 style="margin-bottom:16px; font-size:1.2rem;">DiscOver — 創作概念</h2>
-      <p style="line-height:1.9; font-size:0.92rem; color:#d0d6e0; font-family:'Noto Serif TC', serif;">
-        選曲：Roar - I Can't Handle Change<br><br>
-        「每一次聽見旋律與歌詞，腦海裡都會浮現一段夜色裡的畫面。」<br>
-        從頂樓俯瞰微光城市、走進夜晚街道與人群擦身而過、1:55 情緒堆疊到極限向前狂奔，直到 2:40 喘息閉眼、抽離地面漂浮在星空之下。
+      <h2 style="margin-bottom:16px; font-family:'Silkscreen',monospace;">// DISC_INFO.TXT</h2>
+      <p style="line-height:1.85; font-size:0.88rem;">
+        PROJECT: DiscOver<br>
+        TRACK: Roar - I Can't Handle Change<br><br>
+        "Every melody and lyric paints a quiet nocturnal scene in my mind."<br>
+        From sitting on a rooftop edge with a portable CD player, walking past strangers and glowing storefronts, running when the emotion peaks at 1:55, to drifting weightlessly under the stars at 2:40.<br><br>
+        TIP: Tap the street while walking to reveal inner thoughts.
       </p>
     </div>
-    <button class="clean-btn interactive" onclick="closeInfoModal()">取出光碟</button>
+    <button class="pixel-btn interactive" onclick="closeInfoModal()">[ EJECT DISC ]</button>
   </div>
 
-  <!-- 歌詞字幕顯示 -->
+  <!-- Synced English Lyrics -->
   <div id="lyric-box">
-    <div id="lyric-en">I can't help but repeat myself</div>
-    <div id="lyric-zh">我忍不住一再重複著同樣的自己</div>
+    <div id="lyric-en">( ... )</div>
   </div>
 
-  <!-- 播放中左側 HOME 按鈕 -->
+  <!-- Playing UI -->
   <div class="ui-layer" id="playing-ui" style="display:none;">
     <div class="top-bar">
-      <button class="clean-btn interactive" onclick="resetToRooftop(false)">← 回到頂樓</button>
+      <button class="pixel-btn interactive" onclick="resetToRooftop(false)">[ HOME ]</button>
     </div>
   </div>
 
-  <!-- 右上角 YouTube 音樂播放器與換連結按鈕 -->
+  <!-- Top Right YouTube Audio Player -->
   <div id="yt-wrapper">
     <div id="yt-player-box"><div id="yt-player"></div></div>
-    <div style="font-size:0.7rem; text-align:right; color:#d0d6e0;">
+    <div id="yt-tap-hint">TAP VIDEO ABOVE IF MUTED</div>
+    <div style="font-family:'Silkscreen',monospace; font-size:0.65rem; text-align:right;">
       <div>ROAR - I Can't Handle Change</div>
       <div id="time-display">00:00 / 03:18</div>
     </div>
-    <button class="clean-btn interactive" style="font-size:0.65rem; padding:3px 8px;" onclick="changeYoutubeUrl()">貼上正確 YT 連結</button>
   </div>
 
-  <!-- Demo 秒數跳轉列 -->
+  <!-- Demo Controls (English Only) -->
   <div id="demo-controls">
-    <button class="clean-btn interactive" onclick="seekTo(0)">0:00 夜街漫步</button>
-    <button class="clean-btn interactive" onclick="seekTo(113)">1:53 情緒狂奔</button>
-    <button class="clean-btn interactive" onclick="seekTo(158)">2:38 閉眼星空</button>
-    <button class="clean-btn interactive" onclick="triggerGlitchEnding()">雜訊結尾</button>
-    <button class="clean-btn interactive" onclick="openPlayerMenu()">更換 CD</button>
+    <button class="pixel-btn interactive" onclick="seekTo(0)">0:00 WALK</button>
+    <button class="pixel-btn interactive" onclick="seekTo(113)">1:53 RUN</button>
+    <button class="pixel-btn interactive" onclick="seekTo(158)">2:38 SKY</button>
+    <button class="pixel-btn interactive" onclick="triggerGlitchEnding()">GLITCH</button>
+    <button class="pixel-btn interactive" onclick="openPlayerMenu()">CHANGE CD</button>
   </div>
 
   <script src="https://www.youtube.com/iframe_api"></script>
@@ -540,28 +487,43 @@
     let audioCtx = null;
     let windGain = null;
 
-    // 預設使用 Roar - I Can't Handle Change (可隨時用右上角按鈕貼連結替換)
-    let currentVideoId = 'o0aoh363PI4';
+    // Your exact YouTube link ID: https://youtu.be/f1V0cQFyC7E
+    const VIDEO_ID = 'f1V0cQFyC7E';
 
-    const RUN_START_SEC = 115;   // 1:55 狂奔
-    const BLINK_START_SEC = 160; // 2:40 兩次眨眼轉星空
+    const RUN_START_SEC = 115;   // 1:55
+    const BLINK_START_SEC = 160; // 2:40
     let hasTriggeredBlink = false;
 
+    // Full Synced English Lyrics Timeline
     const lyricsTimeline = [
-      { time: 8,   en: "I can't help but repeat myself", zh: "我忍不住一再重複著同樣的自己" },
-      { time: 22,  en: "I know it's not your fault", zh: "我知道這並不是你的錯" },
-      { time: 45,  en: "Still the same, nothing has changed", zh: "一切依舊，什麼也沒有改變" },
-      { time: 75,  en: "I can't handle change...", zh: "我無法承受任何改變……" },
-      { time: 115, en: "Nothing has changed —", zh: "什麼都沒有改變——" },
-      { time: 140, en: "Too close to the flame, burn out", zh: "離火焰太近，終將燃燒殆盡" },
-      { time: 165, en: "Floating above the quiet night...", zh: "抽離地面，漂浮在寂靜的夜空裡……" }
+      { time: 0,   en: "( ... )" },
+      { time: 11,  en: "( I can't help but repeat myself )" },
+      { time: 18,  en: "( I know it's not your fault )" },
+      { time: 25,  en: "( Still the same, nothing has changed )" },
+      { time: 33,  en: "( I can't help but repeat myself )" },
+      { time: 40,  en: "( I know it's not your fault )" },
+      { time: 48,  en: "( Still the same, nothing has changed )" },
+      { time: 64,  en: "( Too close to the flame, burn out )" },
+      { time: 72,  en: "( I can't handle change )" },
+      { time: 88,  en: "( I can't handle change )" },
+      { time: 115, en: "( Nothing has changed — )" },
+      { time: 130, en: "( I can't handle change! )" },
+      { time: 146, en: "( Too close to the flame, burn out )" },
+      { time: 162, en: "( ... )" },
+      { time: 170, en: "( Drifting above the quiet night... )" }
     ];
+
+    // Load rooftop.jpg
+    const rooftopImg = new Image();
+    let rooftopImgLoaded = false;
+    rooftopImg.onload = () => { rooftopImgLoaded = true; };
+    rooftopImg.src = 'rooftop.jpg';
 
     function onYouTubeIframeAPIReady() {
       ytPlayer = new YT.Player('yt-player', {
-        height: '84',
-        width: '150',
-        videoId: currentVideoId,
+        height: '81',
+        width: '144',
+        videoId: VIDEO_ID,
         playerVars: {
           playsinline: 1,
           controls: 1,
@@ -572,6 +534,9 @@
         events: {
           onReady: () => { ytReady = true; },
           onStateChange: (e) => {
+            if (e.data === YT.PlayerState.PLAYING) {
+              document.getElementById('yt-tap-hint').style.display = 'none';
+            }
             if (e.data === YT.PlayerState.ENDED &&
                (currentState === STATE.WALKING || currentState === STATE.RUNNING || currentState === STATE.FLOATING)) {
               triggerGlitchEnding();
@@ -579,19 +544,6 @@
           }
         }
       });
-    }
-
-    // 支援直接貼上 YouTube 連結替換音樂
-    function changeYoutubeUrl() {
-      const url = prompt("請貼上 Roar - I Can't Handle Change 的 YouTube 網址：");
-      if (!url) return;
-      const match = url.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
-      if (match && match[1] && ytReady && ytPlayer) {
-        currentVideoId = match[1];
-        ytPlayer.loadVideoById(currentVideoId);
-      } else {
-        alert("網址格式不正確，請確認包含完整的 YouTube 影片連結。");
-      }
     }
 
     function initAmbientSound() {
@@ -612,10 +564,10 @@
 
       const filter = audioCtx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.value = 300;
+      filter.frequency.value = 260;
 
       windGain = audioCtx.createGain();
-      windGain.gain.value = 0.06;
+      windGain.gain.value = 0.04;
 
       whiteNoise.connect(filter);
       filter.connect(windGain);
@@ -623,17 +575,29 @@
       whiteNoise.start(0);
     }
 
-    function playStaticSound(duration = 1.4) {
+    // Soft, low-volume muffled static sound (not harsh)
+    function playSoftStaticSound(duration = 1.3) {
       if (!audioCtx) return;
       const bufferSize = audioCtx.sampleRate * duration;
       const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const data = buffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * 0.35;
+        data[i] = (Math.random() * 2 - 1);
       }
       const noise = audioCtx.createBufferSource();
       noise.buffer = buffer;
-      noise.connect(audioCtx.destination);
+
+      const lowpass = audioCtx.createBiquadFilter();
+      lowpass.type = 'lowpass';
+      lowpass.frequency.value = 650; // Soften harsh high frequencies
+
+      const softGain = audioCtx.createGain();
+      softGain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      softGain.gain.exponentialRampToValueAtTime(0.005, audioCtx.currentTime + duration);
+
+      noise.connect(lowpass);
+      lowpass.connect(softGain);
+      softGain.connect(audioCtx.destination);
       noise.start();
     }
 
@@ -646,9 +610,7 @@
 
     function enterRooftop() {
       currentState = STATE.ROOFTOP;
-      if (windGain) windGain.gain.setTargetAtTime(0.06, audioCtx.currentTime, 0.5);
-      document.getElementById('rooftop-bg').style.display = 'block';
-      document.getElementById('scene-canvas').style.display = 'none';
+      if (windGain) windGain.gain.setTargetAtTime(0.04, audioCtx.currentTime, 0.5);
       document.getElementById('rooftop-hotspot').style.display = 'flex';
       document.getElementById('playing-ui').style.display = 'none';
       document.getElementById('demo-controls').style.display = 'none';
@@ -732,6 +694,8 @@
       }
 
       document.getElementById('yt-wrapper').classList.add('visible');
+      document.getElementById('yt-tap-hint').style.display = 'block';
+
       if (ytReady && ytPlayer) {
         ytPlayer.unMute();
         ytPlayer.setVolume(100);
@@ -746,9 +710,7 @@
 
       setTimeout(() => {
         document.getElementById('screen-player').style.display = 'none';
-        document.getElementById('rooftop-bg').style.display = 'none';
-        document.getElementById('scene-canvas').style.display = 'block';
-        if (windGain) windGain.gain.setTargetAtTime(0.01, audioCtx.currentTime, 0.5);
+        if (windGain) windGain.gain.setTargetAtTime(0.005, audioCtx.currentTime, 0.5);
 
         currentState = STATE.WALKING;
         hasTriggeredBlink = false;
@@ -793,7 +755,7 @@
       if (currentState === STATE.GLITCH) return;
       currentState = STATE.GLITCH;
       if (ytReady && ytPlayer) ytPlayer.pauseVideo();
-      playStaticSound(1.5);
+      playSoftStaticSound(1.3);
       document.getElementById('lyric-box').style.display = 'none';
       document.getElementById('playing-ui').style.display = 'none';
       document.getElementById('demo-controls').style.display = 'none';
@@ -801,7 +763,7 @@
 
       setTimeout(() => {
         enterRooftop();
-      }, 1500);
+      }, 1400);
     }
 
     function resetToRooftop(withGlitch) {
@@ -824,112 +786,257 @@
     }
 
     // ==========================================
-    // 高解析寫實夜街與星空渲染引擎（無網點濾鏡）
+    // Fine 1-Bit Dotted Dithering Engine
     // ==========================================
-    const canvas = document.getElementById('scene-canvas');
-    const ctx = canvas.getContext('2d');
+    const canvas = document.getElementById('dither-canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
-    function resizeCanvas() {
-      canvas.width = window.innerWidth * window.devicePixelRatio;
-      canvas.height = window.innerHeight * window.devicePixelRatio;
-      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    // Higher internal resolution so dots look fine, crisp, and clean
+    const RENDER_W = 540;
+    const RENDER_H = 360;
+    canvas.width = RENDER_W;
+    canvas.height = RENDER_H;
+
+    const bayerMatrix = [
+      [ 0,  8,  2, 10],
+      [12,  4, 14,  6],
+      [ 3, 11,  1,  9],
+      [15,  7, 13,  5]
+    ];
+
+    function applyCleanDither(contrast = 1.25, blackCutoff = 28) {
+      const imgData = ctx.getImageData(0, 0, RENDER_W, RENDER_H);
+      const data = imgData.data;
+      for (let y = 0; y < RENDER_H; y++) {
+        for (let x = 0; x < RENDER_W; x++) {
+          const idx = (y * RENDER_W + x) * 4;
+          let lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+          // S-curve contrast to keep darks pure black and details crisp
+          lum = ((lum - 128) * contrast) + 128;
+          lum = Math.min(255, Math.max(0, lum));
+
+          if (lum < blackCutoff) {
+            data[idx] = data[idx + 1] = data[idx + 2] = 0;
+          } else {
+            const threshold = (bayerMatrix[y % 4][x % 4] / 16) * 255;
+            const val = lum > threshold ? 255 : 0;
+            data[idx] = data[idx + 1] = data[idx + 2] = val;
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
     }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
 
-    const shopSigns = ['24H MART', 'BAR', 'RAMEN', 'OPEN', 'COFFEE', 'PHARMACY'];
+    // ==========================================
+    // Street Entities (Varied Shops & Realistic Silhouette Groups)
+    // ==========================================
+    const shopVariants = ['convenience', 'cafe', 'vending', 'apartment'];
+    const streetEntities = Array.from({ length: 24 }, (_, i) => {
+      const isPerson = i % 2 === 1;
+      // Group size: 1 (solo), 2 (pair), or 3-4 (small crowd)
+      const groupSizes = [1, 2, 1, 3, 2, 4];
+      return {
+        z: (i + 1) / 24,
+        side: i % 2 === 0 ? -1 : 1,
+        type: isPerson ? 'person_group' : 'building',
+        shopKind: shopVariants[i % shopVariants.length],
+        groupCount: groupSizes[i % groupSizes.length],
+        stridePhase: Math.random() * Math.PI * 2
+      };
+    });
 
-    const streetEntities = Array.from({ length: 22 }, (_, i) => ({
-      z: (i + 1) / 22,
-      side: i % 2 === 0 ? -1 : 1,
-      type: i % 3 === 0 ? 'shop' : (i % 3 === 1 ? 'person' : 'lamp'),
-      signText: shopSigns[i % shopSigns.length],
-      warmLight: i % 2 === 0 ? 'rgba(255, 200, 130, ' : 'rgba(170, 210, 255, ',
-      strideOffset: Math.random() * Math.PI * 2,
-      heightScale: 0.9 + Math.random() * 0.2
-    }));
-
-    const stars = Array.from({ length: 140 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: Math.random() * 1.8 + 0.4,
-      alpha: Math.random() * 0.8 + 0.2,
-      speed: 0.0004 + Math.random() * 0.001
+    const stars = Array.from({ length: 90 }, () => ({
+      x: Math.random() * RENDER_W,
+      y: Math.random() * RENDER_H,
+      size: Math.random() > 0.8 ? 2 : 1,
+      speed: 0.15 + Math.random() * 0.35
     }));
 
     let frame = 0;
 
     canvas.addEventListener('click', () => {
       if (currentState === STATE.WALKING || currentState === STATE.RUNNING) {
-        const snippets = [
-          ["Passing faces under cold streetlights...", "冷色路燈下，一張張擦身而過的臉……"],
-          ["Why can't I just stay still?", "為什麼我不能就這樣靜止不動？"],
-          ["Storefront lights blur into the night.", "便利商店的暖黃燈光在夜色裡模糊拉長。"]
+        const thoughts = [
+          "( Passing faces under streetlights... )",
+          "( Why can't I just stay still? )",
+          "( Storefront lights blur into dots... )",
+          "( Everyone is moving except me. )"
         ];
-        const pick = snippets[Math.floor(Math.random() * snippets.length)];
-        document.getElementById('lyric-en').textContent = pick[0];
-        document.getElementById('lyric-zh').textContent = pick[1];
+        document.getElementById('lyric-en').textContent = thoughts[Math.floor(Math.random() * thoughts.length)];
       }
     });
 
-    function drawRealisticNightStreet(t, isRunning) {
-      const W = window.innerWidth;
-      const H = window.innerHeight;
-      const speed = isRunning ? 0.022 : 0.0055;
-      const bobY = Math.sin(t * (isRunning ? 0.34 : 0.13)) * (isRunning ? 14 : 4);
-      const tiltAngle = Math.sin(t * (isRunning ? 0.17 : 0.065)) * (isRunning ? 0.018 : 0.004);
+    // Draw Rooftop POV Photo with Clean Dotted Dithering
+    function drawRooftopDitherScene() {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, RENDER_W, RENDER_H);
+
+      if (rooftopImgLoaded) {
+        const imgRatio = rooftopImg.width / rooftopImg.height;
+        const canvasRatio = RENDER_W / RENDER_H;
+        let drawW, drawH, offsetX, offsetY;
+        if (imgRatio > canvasRatio) {
+          drawH = RENDER_H;
+          drawW = RENDER_H * imgRatio;
+          offsetX = (RENDER_W - drawW) / 2;
+          offsetY = 0;
+        } else {
+          drawW = RENDER_W;
+          drawH = RENDER_W / imgRatio;
+          offsetX = 0;
+          offsetY = (RENDER_H - drawH) * 0.65;
+        }
+        ctx.drawImage(rooftopImg, offsetX, offsetY, drawW, drawH);
+      }
+    }
+
+    // Helper: Draw a Realistic Proportioned Human Silhouette (Coat, Shoulders, Striding Legs)
+    function drawRealisticPersonSilhouette(x, groundY, h, phase, side) {
+      const w = h * 0.32;
+      const step = Math.sin(phase) * (w * 0.35);
 
       ctx.save();
-      ctx.translate(W / 2, H / 2 + bobY);
-      ctx.rotate(tiltAngle);
-      ctx.translate(-W / 2, -H / 2);
+      // Subtle rim highlight so the black silhouette stands out cleanly against dark street
+      ctx.fillStyle = '#050505';
+      ctx.strokeStyle = '#cfcfcf';
+      ctx.lineWidth = Math.max(0.8, h * 0.02);
 
-      // 1. 深夜天空漸層
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.52);
-      skyGrad.addColorStop(0, '#05070c');
-      skyGrad.addColorStop(1, '#141a26');
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(-50, -50, W + 100, H * 0.55 + 50);
-
-      const horizonY = H * 0.48;
-      const vanishX = W * 0.5;
-
-      // 2. 遠方城市建築剪影天際線
-      ctx.fillStyle = '#090c12';
-      for (let i = -6; i <= 6; i++) {
-        const bw = W * 0.09;
-        const bh = H * (0.12 + Math.abs(Math.sin(i * 1.7)) * 0.14);
-        ctx.fillRect(vanishX + i * bw * 0.85 - bw / 2, horizonY - bh, bw, bh);
-      }
-
-      // 3. 寫實潮濕柏油路面與微弱路燈倒影
-      const roadGrad = ctx.createLinearGradient(0, horizonY, 0, H);
-      roadGrad.addColorStop(0, '#0c0f14');
-      roadGrad.addColorStop(0.5, '#161a22');
-      roadGrad.addColorStop(1, '#1e232d');
-      ctx.fillStyle = roadGrad;
-      ctx.fillRect(-50, horizonY, W + 100, H - horizonY + 50);
-
-      // 人行道邊緣透視線
-      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-      ctx.lineWidth = 2;
+      // Head & Hair contour
+      const headR = h * 0.085;
+      const headY = groundY - h + headR;
       ctx.beginPath();
-      ctx.moveTo(vanishX - 30, horizonY); ctx.lineTo(-W * 0.25, H);
-      ctx.moveTo(vanishX + 30, horizonY); ctx.lineTo(W * 1.25, H);
+      ctx.arc(x, headY, headR, 0, Math.PI * 2);
+      ctx.fill();
       ctx.stroke();
 
-      // 道路中央白色標線
-      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-      ctx.setLineDash([18, 28]);
-      ctx.lineDashOffset = -t * (isRunning ? 14 : 3.5);
-      ctx.lineWidth = 3;
+      // Torso / Jacket (tapered shoulders and coat hem)
+      const shoulderY = headY + headR * 1.1;
+      const hipY = groundY - h * 0.42;
+      ctx.beginPath();
+      ctx.moveTo(x - w * 0.42, shoulderY + h * 0.04);
+      ctx.quadraticCurveTo(x, shoulderY - h * 0.02, x + w * 0.42, shoulderY + h * 0.04);
+      ctx.lineTo(x + w * 0.48, hipY);
+      ctx.lineTo(x - w * 0.48, hipY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Striding Legs (tapered trousers)
+      ctx.beginPath();
+      // Left leg
+      ctx.moveTo(x - w * 0.32, hipY);
+      ctx.lineTo(x - w * 0.25 + step, groundY);
+      ctx.lineTo(x - w * 0.06 + step, groundY);
+      ctx.lineTo(x - w * 0.05, hipY);
+      // Right leg
+      ctx.moveTo(x + w * 0.05, hipY);
+      ctx.lineTo(x + w * 0.06 - step, groundY);
+      ctx.lineTo(x + w * 0.25 - step, groundY);
+      ctx.lineTo(x + w * 0.32, hipY);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Draw Varied Storefronts & Buildings
+    function drawVariedBuilding(bx, groundY, w, h, kind) {
+      const by = groundY - h;
+      ctx.fillStyle = '#080808';
+      ctx.strokeStyle = '#999';
+      ctx.lineWidth = 1;
+      ctx.fillRect(bx, by, w, h);
+      ctx.strokeRect(bx, by, w, h);
+
+      if (kind === 'convenience') {
+        // 24H Convenience Store: bright top banner + wide glass windows
+        ctx.fillStyle = '#e5e5e5';
+        ctx.fillRect(bx + w * 0.08, by + h * 0.12, w * 0.84, h * 0.14);
+        ctx.fillStyle = '#777';
+        ctx.fillRect(bx + w * 0.1, by + h * 0.34, w * 0.8, h * 0.56);
+        // Window mullions
+        ctx.strokeStyle = '#000';
+        ctx.beginPath();
+        ctx.moveTo(bx + w * 0.5, by + h * 0.34);
+        ctx.lineTo(bx + w * 0.5, by + h * 0.9);
+        ctx.stroke();
+      } else if (kind === 'cafe') {
+        // Late-night Cafe / Bar: awning + warm glowing doorway & small window
+        ctx.fillStyle = '#444';
+        ctx.fillRect(bx + w * 0.06, by + h * 0.28, w * 0.88, h * 0.1);
+        ctx.fillStyle = '#bbb';
+        ctx.fillRect(bx + w * 0.16, by + h * 0.44, w * 0.35, h * 0.35);
+        ctx.fillStyle = '#666';
+        ctx.fillRect(bx + w * 0.6, by + h * 0.44, w * 0.24, h * 0.54);
+      } else if (kind === 'vending') {
+        // Alley wall + glowing Japanese-style vending machines
+        const vmW = w * 0.38;
+        const vmH = h * 0.46;
+        ctx.fillStyle = '#ccc';
+        ctx.fillRect(bx + w * 0.12, groundY - vmH, vmW, vmH * 0.62);
+        ctx.fillStyle = '#333';
+        ctx.fillRect(bx + w * 0.12, groundY - vmH * 0.38, vmW, vmH * 0.38);
+
+        ctx.fillStyle = '#aaa';
+        ctx.fillRect(bx + w * 0.54, groundY - vmH, vmW, vmH * 0.62);
+        ctx.fillStyle = '#333';
+        ctx.fillRect(bx + w * 0.54, groundY - vmH * 0.38, vmW, vmH * 0.38);
+      } else {
+        // Residential Apartment: scattered lit windows
+        ctx.fillStyle = '#888';
+        ctx.fillRect(bx + w * 0.18, by + h * 0.18, w * 0.22, h * 0.18);
+        ctx.fillStyle = '#333';
+        ctx.fillRect(bx + w * 0.58, by + h * 0.18, w * 0.22, h * 0.18);
+        ctx.fillStyle = '#aaa';
+        ctx.fillRect(bx + w * 0.58, by + h * 0.48, w * 0.22, h * 0.18);
+      }
+    }
+
+    function drawStreetScene(t, isRunning) {
+      const speed = isRunning ? 0.022 : 0.006;
+      const bobY = Math.sin(t * (isRunning ? 0.34 : 0.13)) * (isRunning ? 10 : 3);
+      const shakeX = isRunning ? (Math.random() - 0.5) * 5 : 0;
+
+      ctx.save();
+      ctx.translate(shakeX, bobY);
+
+      ctx.fillStyle = '#000';
+      ctx.fillRect(-15, -15, RENDER_W + 30, RENDER_H + 30);
+
+      const horizonY = RENDER_H * 0.46;
+      const vanishX = RENDER_W * 0.5;
+
+      // Subtle shaded asphalt road
+      const roadGrad = ctx.createLinearGradient(0, horizonY, 0, RENDER_H);
+      roadGrad.addColorStop(0, '#050505');
+      roadGrad.addColorStop(1, '#262626');
+      ctx.fillStyle = roadGrad;
+      ctx.beginPath();
+      ctx.moveTo(vanishX - 24, horizonY);
+      ctx.lineTo(vanishX + 24, horizonY);
+      ctx.lineTo(RENDER_W + 60, RENDER_H + 15);
+      ctx.lineTo(-60, RENDER_H + 15);
+      ctx.fill();
+
+      // Sidewalk curbs
+      ctx.strokeStyle = '#aaa';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(vanishX - 24, horizonY); ctx.lineTo(-60, RENDER_H + 15);
+      ctx.moveTo(vanishX + 24, horizonY); ctx.lineTo(RENDER_W + 60, RENDER_H + 15);
+      ctx.stroke();
+
+      // Moving center road dashes
+      ctx.strokeStyle = '#777';
+      ctx.setLineDash([12, 16]);
+      ctx.lineDashOffset = -t * (isRunning ? 10 : 2.5);
       ctx.beginPath();
       ctx.moveTo(vanishX, horizonY);
-      ctx.lineTo(vanishX, H);
+      ctx.lineTo(vanishX, RENDER_H + 15);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 更新物件深度
+      // Update depth
       streetEntities.forEach(obj => {
         obj.z -= speed;
         if (obj.z <= 0.04) {
@@ -938,235 +1045,191 @@
         }
       });
 
-      // 由遠到近繪製寫實建築店家、路燈與行人
+      // Render back-to-front
       const sorted = [...streetEntities].sort((a, b) => b.z - a.z);
       sorted.forEach(obj => {
-        const perspective = 1 / obj.z;
-        const x = vanishX + obj.side * (W * 0.065 * perspective);
-        const groundY = horizonY + (H * 0.055 * perspective);
-        const alpha = Math.min(1, (1 - obj.z) * 2.2);
+        const scale = 1 / obj.z;
+        const groundY = horizonY + (24 * scale);
 
-        if (obj.type === 'shop') {
-          // 寫實深夜店家（建築外牆＋發光玻璃櫥窗＋招牌燈箱＋地面光暈）
-          const w = W * 0.13 * perspective;
-          const h = H * 0.24 * perspective;
-          const bx = obj.side > 0 ? x : x - w;
-          const by = groundY - h;
+        if (obj.type === 'building') {
+          const w = 54 * scale;
+          const h = 76 * scale;
+          const edgeX = vanishX + obj.side * (42 * scale);
+          const bx = obj.side > 0 ? edgeX : edgeX - w;
+          drawVariedBuilding(bx, groundY, w, h, obj.shopKind);
 
-          // 地面燈光倒影
-          const floorGlow = ctx.createRadialGradient(bx + w / 2, groundY, 2, bx + w / 2, groundY, w * 0.9);
-          floorGlow.addColorStop(0, obj.warmLight + (0.22 * alpha) + ')');
-          floorGlow.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = floorGlow;
-          ctx.fillRect(bx - w * 0.4, groundY - 10, w * 1.8, h * 0.4);
+          // Streetlamp next to some buildings
+          if (obj.shopKind === 'convenience' || obj.shopKind === 'vending') {
+            const lampX = vanishX + obj.side * (32 * scale);
+            const lampH = 68 * scale;
+            ctx.strokeStyle = '#ccc';
+            ctx.lineWidth = Math.max(1, 1.5 * scale * 0.3);
+            ctx.beginPath();
+            ctx.moveTo(lampX, groundY);
+            ctx.lineTo(lampX, groundY - lampH);
+            ctx.stroke();
 
-          // 建築本體
-          ctx.fillStyle = '#0d1017';
-          ctx.fillRect(bx, by, w, h);
-          ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(bx, by, w, h);
-
-          // 發光玻璃櫥窗（有透視暖光與貨架剪影）
-          const winX = bx + w * 0.12;
-          const winY = by + h * 0.35;
-          const winW = w * 0.76;
-          const winH = h * 0.55;
-          const winGrad = ctx.createLinearGradient(winX, winY, winX, winY + winH);
-          winGrad.addColorStop(0, obj.warmLight + (0.75 * alpha) + ')');
-          winGrad.addColorStop(1, obj.warmLight + (0.25 * alpha) + ')');
-          ctx.fillStyle = winGrad;
-          ctx.fillRect(winX, winY, winW, winH);
-
-          // 店家招牌燈箱
-          ctx.fillStyle = `rgba(240, 245, 255, ${0.85 * alpha})`;
-          ctx.fillRect(bx + w * 0.15, by + h * 0.1, w * 0.7, h * 0.14);
-          if (w > 45) {
-            ctx.fillStyle = '#0a0c10';
-            ctx.font = `bold ${Math.max(8, Math.floor(w * 0.11))}px monospace`;
-            ctx.fillText(obj.signText, bx + w * 0.2, by + h * 0.2);
+            const glow = ctx.createRadialGradient(lampX, groundY - lampH, 1, lampX, groundY - lampH, 20 * scale);
+            glow.addColorStop(0, 'rgba(255,255,255,0.95)');
+            glow.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(lampX, groundY - lampH, 20 * scale, 0, Math.PI * 2);
+            ctx.fill();
           }
-
-        } else if (obj.type === 'person') {
-          // 寫實擦身而過的路人（頭部、肩頸、外套軀幹、動態擺動雙腿＋腳下陰影）
-          const ph = H * 0.14 * perspective * obj.heightScale;
-          const pw = ph * 0.28;
-          const swing = Math.sin(t * 0.16 + obj.strideOffset) * (pw * 0.35);
-
-          // 腳下柔和投影
-          ctx.fillStyle = `rgba(0, 0, 0, ${0.65 * alpha})`;
-          ctx.beginPath();
-          ctx.ellipse(x, groundY, pw * 0.8, pw * 0.22, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#080a0f';
-          ctx.strokeStyle = `rgba(200, 215, 235, ${0.35 * alpha})`;
-          ctx.lineWidth = Math.max(1, 0.8 * perspective * 0.2);
-
-          // 雙腿（行走跨步感）
-          ctx.beginPath();
-          ctx.moveTo(x - pw * 0.18, groundY - ph * 0.42);
-          ctx.lineTo(x - pw * 0.25 + swing, groundY);
-          ctx.moveTo(x + pw * 0.18, groundY - ph * 0.42);
-          ctx.lineTo(x + pw * 0.25 - swing, groundY);
-          ctx.lineWidth = Math.max(2, pw * 0.26);
-          ctx.strokeStyle = '#090b10';
-          ctx.stroke();
-
-          // 外套軀幹（圓潤肩線）
-          ctx.beginPath();
-          ctx.roundRect(x - pw * 0.48, groundY - ph * 0.82, pw * 0.96, ph * 0.44, pw * 0.25);
-          ctx.fill();
-
-          // 頭部與微弱側邊環境光輪廓
-          ctx.beginPath();
-          ctx.arc(x, groundY - ph * 0.91, pw * 0.28, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = `rgba(220, 230, 245, ${0.28 * alpha})`;
-          ctx.lineWidth = 1;
-          ctx.stroke();
-
         } else {
-          // 寫實夜街路燈與錐形光束
-          const lh = H * 0.26 * perspective;
-          ctx.strokeStyle = `rgba(180, 190, 210, ${0.5 * alpha})`;
-          ctx.lineWidth = Math.max(1.5, 2 * perspective * 0.25);
-          ctx.beginPath();
-          ctx.moveTo(x, groundY);
-          ctx.lineTo(x, groundY - lh);
-          ctx.lineTo(x - obj.side * (lh * 0.15), groundY - lh);
-          ctx.stroke();
+          // Person group on BOTH left and right sidewalks (solo, pair, or crowd)
+          const baseH = 44 * scale;
+          const baseX = vanishX + obj.side * (34 * scale);
 
-          const lampX = x - obj.side * (lh * 0.15);
-          const lampY = groundY - lh;
-
-          // 柔和路燈光暈
-          const halo = ctx.createRadialGradient(lampX, lampY, 1, lampX, lampY, lh * 0.45);
-          halo.addColorStop(0, `rgba(255, 235, 190, ${0.85 * alpha})`);
-          halo.addColorStop(0.3, `rgba(255, 220, 160, ${0.2 * alpha})`);
-          halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(lampX, lampY, lh * 0.45, 0, Math.PI * 2);
-          ctx.fill();
+          for (let p = 0; p < obj.groupCount; p++) {
+            const offsetX = obj.side * (p * 11 * scale);
+            const offsetY = (p % 2) * (4 * scale);
+            const personH = baseH * (0.94 + (p % 3) * 0.05);
+            drawRealisticPersonSilhouette(
+              baseX + offsetX,
+              groundY + offsetY,
+              personH,
+              t * 0.15 + obj.stridePhase + p * 1.4,
+              obj.side
+            );
+          }
         }
       });
 
-      // 1:55 狂奔時的電影動態模糊邊緣感
+      // Speed streaks when running at 1:55
       if (isRunning) {
-        const edgeBlur = ctx.createRadialGradient(W / 2, H / 2, W * 0.22, W / 2, H / 2, W * 0.65);
-        edgeBlur.addColorStop(0, 'rgba(0,0,0,0)');
-        edgeBlur.addColorStop(1, 'rgba(5, 8, 15, 0.65)');
-        ctx.fillStyle = edgeBlur;
-        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 14; i++) {
+          const ang = (i / 14) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(vanishX + Math.cos(ang) * 110, horizonY + Math.sin(ang) * 75);
+          ctx.lineTo(vanishX + Math.cos(ang) * 260, horizonY + Math.sin(ang) * 180);
+          ctx.stroke();
+        }
       }
 
       ctx.restore();
     }
 
-    function drawRealisticFloatingSky(t) {
-      const W = window.innerWidth;
-      const H = window.innerHeight;
+    // Third-person Floating Under Stars (Realistic Proportioned Figure, NOT stick figure)
+    function drawFloatingStarScene(t) {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, RENDER_W, RENDER_H);
 
-      // 深邃夜空漸層
-      const sky = ctx.createLinearGradient(0, 0, 0, H);
-      sky.addColorStop(0, '#03050a');
-      sky.addColorStop(0.6, '#09101f');
-      sky.addColorStop(1, '#111a2e');
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, W, H);
-
-      // 閃爍星海
+      // Stars
+      ctx.fillStyle = '#fff';
       stars.forEach(s => {
         s.y -= s.speed;
-        if (s.y < 0) s.y = 1;
-        const twinkle = 0.5 + Math.sin(t * 0.05 + s.x * 20) * 0.5;
-        ctx.fillStyle = `rgba(235, 242, 255, ${s.alpha * twinkle})`;
-        ctx.beginPath();
-        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
-        ctx.fill();
+        if (s.y < 0) s.y = RENDER_H;
+        ctx.fillRect(s.x, s.y, s.size, s.size);
       });
 
-      // 寫實發光月亮與月暈
-      const moonX = W * 0.78;
-      const moonY = H * 0.22;
-      const moonGlow = ctx.createRadialGradient(moonX, moonY, 15, moonX, moonY, 130);
-      moonGlow.addColorStop(0, 'rgba(255, 252, 240, 0.95)');
-      moonGlow.addColorStop(0.25, 'rgba(210, 225, 255, 0.25)');
-      moonGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      // Crescent Moon with soft dithered halo
+      const moonX = RENDER_W * 0.78;
+      const moonY = RENDER_H * 0.22;
+      const moonGlow = ctx.createRadialGradient(moonX, moonY, 12, moonX, moonY, 65);
+      moonGlow.addColorStop(0, 'rgba(255,255,255,0.9)');
+      moonGlow.addColorStop(0.35, 'rgba(130,130,130,0.35)');
+      moonGlow.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = moonGlow;
       ctx.beginPath();
-      ctx.arc(moonX, moonY, 130, 0, Math.PI * 2);
+      ctx.arc(moonX, moonY, 65, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#fffdf5';
+      ctx.fillStyle = '#fff';
       ctx.beginPath();
-      ctx.arc(moonX, moonY, 32, 0, Math.PI * 2);
+      ctx.arc(moonX, moonY, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.arc(moonX - 8, moonY - 5, 19, 0, Math.PI * 2);
       ctx.fill();
 
-      // 第三視角：失重漂浮在夜空中的主角剪影（帶月光輪廓邊光）
-      const floatY = H * 0.52 + Math.sin(t * 0.025) * 18;
-      const floatRot = Math.sin(t * 0.018) * 0.12 - 0.22;
+      // Realistic Drifting Human Silhouette
+      const floatY = RENDER_H * 0.54 + Math.sin(t * 0.028) * 14;
+      const floatAngle = Math.sin(t * 0.018) * 0.12 - 0.22;
 
       ctx.save();
-      ctx.translate(W * 0.46, floatY);
-      ctx.rotate(floatRot);
+      ctx.translate(RENDER_W * 0.46, floatY);
+      ctx.rotate(floatAngle);
 
-      const scale = Math.min(W, H) / 480;
-      ctx.scale(scale, scale);
-
-      // 柔和背光氣場
-      const aura = ctx.createRadialGradient(0, 0, 10, 0, 0, 95);
-      aura.addColorStop(0, 'rgba(190, 215, 255, 0.22)');
-      aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      // Soft rim aura
+      const aura = ctx.createRadialGradient(0, 0, 8, 0, 0, 75);
+      aura.addColorStop(0, 'rgba(180,180,180,0.35)');
+      aura.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(0, 0, 95, 0, Math.PI * 2);
+      ctx.arc(0, 0, 75, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#07090e';
-      ctx.strokeStyle = 'rgba(235, 242, 255, 0.75)';
-      ctx.lineWidth = 2;
+      ctx.fillStyle = '#050505';
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.6;
 
-      // 頭部與微揚的頭髮輪廓
+      // Head & floating hair strands
       ctx.beginPath();
-      ctx.arc(-42, -8, 16, 0, Math.PI * 2);
+      ctx.arc(-36, -6, 11, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
 
-      // 軀幹
       ctx.beginPath();
-      ctx.roundRect(-24, -14, 52, 22, 10);
+      ctx.moveTo(-44, -12);
+      ctx.quadraticCurveTo(-56, -18, -62, -10);
+      ctx.moveTo(-45, -4);
+      ctx.quadraticCurveTo(-58, -6, -64, 2);
+      ctx.stroke();
+
+      // Torso / Jacket silhouette
+      ctx.beginPath();
+      ctx.moveTo(-24, -12);
+      ctx.quadraticCurveTo(-4, -15, 18, -9);
+      ctx.lineTo(18, 9);
+      ctx.quadraticCurveTo(-4, 13, -24, 10);
+      ctx.closePath();
       ctx.fill(); ctx.stroke();
 
-      // 放鬆張開的手臂與微彎的雙腿
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = '#07090e';
+      // Floating Arms (full sleeves, not stick lines)
       ctx.beginPath();
-      ctx.moveTo(-12, -12); ctx.lineTo(-26, -38);
-      ctx.moveTo(-8, 8);   ctx.lineTo(-18, 34);
-      ctx.moveTo(28, -8);   ctx.lineTo(62, -18);
-      ctx.moveTo(28, 4);    ctx.lineTo(58, 22);
-      ctx.stroke();
+      ctx.moveTo(-16, -11);
+      ctx.quadraticCurveTo(-24, -26, -34, -34);
+      ctx.lineTo(-29, -37);
+      ctx.quadraticCurveTo(-18, -28, -10, -11);
+      ctx.fill(); ctx.stroke();
 
-      // 月光高光描邊
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = 'rgba(235, 242, 255, 0.65)';
-      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-12, 9);
+      ctx.quadraticCurveTo(-18, 24, -26, 33);
+      ctx.lineTo(-21, 36);
+      ctx.quadraticCurveTo(-12, 26, -6, 9);
+      ctx.fill(); ctx.stroke();
+
+      // Floating Legs (relaxed bent knees)
+      ctx.beginPath();
+      ctx.moveTo(18, -8);
+      ctx.quadraticCurveTo(38, -14, 56, -10);
+      ctx.lineTo(55, -4);
+      ctx.quadraticCurveTo(38, -7, 18, -1);
+      ctx.fill(); ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(18, 1);
+      ctx.quadraticCurveTo(36, 8, 52, 18);
+      ctx.lineTo(48, 23);
+      ctx.quadraticCurveTo(33, 13, 18, 8);
+      ctx.fill(); ctx.stroke();
 
       ctx.restore();
     }
 
-    function drawGlitchEnding() {
-      const W = window.innerWidth;
-      const H = window.innerHeight;
-      ctx.fillStyle = '#050608';
-      ctx.fillRect(0, 0, W, H);
-      for (let i = 0; i < 220; i++) {
-        ctx.fillStyle = Math.random() > 0.45 ? 'rgba(255,255,255,0.85)' : 'rgba(20,25,35,0.9)';
-        const w = Math.random() * 140 + 10;
-        const h = Math.random() * 14 + 2;
-        ctx.fillRect(Math.random() * W, Math.random() * H, w, h);
+    function drawGlitchScene() {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, RENDER_W, RENDER_H);
+      for (let i = 0; i < 140; i++) {
+        ctx.fillStyle = Math.random() > 0.45 ? '#fff' : '#000';
+        const w = Math.random() * 55 + 6;
+        const h = Math.random() * 6 + 2;
+        ctx.fillRect(Math.random() * RENDER_W, Math.random() * RENDER_H, w, h);
       }
     }
 
@@ -1179,10 +1242,10 @@
         const secs = String(Math.floor(curSec % 60)).padStart(2, '0');
         document.getElementById('time-display').textContent = `${mins}:${secs} / 03:18`;
 
+        // Sync English lyrics from the very start
         for (let i = lyricsTimeline.length - 1; i >= 0; i--) {
           if (curSec >= lyricsTimeline[i].time) {
             document.getElementById('lyric-en').textContent = lyricsTimeline[i].en;
-            document.getElementById('lyric-zh').textContent = lyricsTimeline[i].zh;
             break;
           }
         }
@@ -1197,14 +1260,20 @@
         }
       }
 
-      if (currentState === STATE.WALKING) {
-        drawRealisticNightStreet(frame, false);
+      if (currentState === STATE.ROOFTOP || currentState === STATE.PLAYER || currentState === STATE.START) {
+        drawRooftopDitherScene();
+        applyCleanDither(1.3, 30);
+      } else if (currentState === STATE.WALKING) {
+        drawStreetScene(frame, false);
+        applyCleanDither(1.15, 22);
       } else if (currentState === STATE.RUNNING) {
-        drawRealisticNightStreet(frame, true);
+        drawStreetScene(frame, true);
+        applyCleanDither(1.15, 22);
       } else if (currentState === STATE.FLOATING) {
-        drawRealisticFloatingSky(frame);
+        drawFloatingStarScene(frame);
+        applyCleanDither(1.15, 22);
       } else if (currentState === STATE.GLITCH) {
-        drawGlitchEnding();
+        drawGlitchScene();
       }
 
       requestAnimationFrame(renderLoop);
@@ -1214,4 +1283,3 @@
   </script>
 </body>
 </html>
-
