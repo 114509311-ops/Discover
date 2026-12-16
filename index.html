@@ -1,3 +1,7 @@
+這份完整程式碼已經幫你整合好了，直接整份複製貼上覆蓋 index.html 即可：
+ * 放入 CD 立刻開跑（不卡住）：拖放放開光碟的當下會同步觸發播放；即使瀏覽器阻擋自動出聲，系統計時器也會立刻接手讓夜街走路、歌詞時間軸、1:55 狂奔與 2:40 星空漂浮正常推進，不會停在原地。
+ * 醒目英文播放指示：右上角加入了閃爍提示框 ▲ TAP PLAY FOR AUDIO，一旦使用者點下播放鍵，提示框會自動隱藏，且畫面與歌詞會立刻跟音樂秒數對齊。
+ * 歌詞陣列已預留好開頭與主歌段落：lyricsTimeline 已經留好位置與秒數結構，之後你直接把你準備好的英文句子填進去即可。
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -343,7 +347,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 4px;
+      gap: 5px;
       opacity: 0.01;
       pointer-events: none;
       transition: opacity 0.4s ease;
@@ -355,8 +359,8 @@
     }
 
     #yt-player-box {
-      width: 140px;
-      height: 78px;
+      width: 148px;
+      height: 82px;
       overflow: hidden;
       border: 1px solid #fff;
       filter: grayscale(100%) contrast(180%);
@@ -364,11 +368,14 @@
 
     #yt-tap-hint {
       font-family: 'Silkscreen', monospace;
-      font-size: 0.6rem;
+      font-size: 0.65rem;
       color: #000;
       background: #fff;
-      padding: 2px 5px;
-      display: none;
+      padding: 4px 8px;
+      width: 100%;
+      text-align: center;
+      display: block;
+      animation: blink 1.2s steps(2, start) infinite;
     }
 
     #demo-controls {
@@ -451,10 +458,10 @@
     </div>
   </div>
 
-  <!-- Top Right YouTube Audio Player + Lyric Sync Controls -->
+  <!-- Top Right YouTube Audio Player + Clear Audio Prompt -->
   <div id="yt-wrapper">
     <div id="yt-player-box"><div id="yt-player"></div></div>
-    <div id="yt-tap-hint">TAP VIDEO ABOVE TO UNMUTE</div>
+    <div id="yt-tap-hint">▲ TAP PLAY FOR AUDIO</div>
     <div style="font-family:'Silkscreen',monospace; font-size:0.65rem; text-align:right;">
       <div>ROAR - I Can't Handle Change</div>
       <div id="time-display">00:00 / 03:18</div>
@@ -492,30 +499,30 @@
     let audioCtx = null;
     let windGain = null;
     let lyricOffset = 0;
+    let fallbackStartTime = null;
+    let fallbackSeekOffset = 0;
 
     const VIDEO_ID = 'f1V0cQFyC7E';
     const RUN_START_SEC = 115;   // 1:55
     const BLINK_START_SEC = 160; // 2:40
     let hasTriggeredBlink = false;
 
+    // ==========================================
+    // 歌詞時間軸（之後可直接在這裡修改或補上開頭段落）
+    // ==========================================
     const lyricsTimeline = [
       { time: 0,   en: "( ♪ I Can't Handle Change — Intro )" },
-      { time: 13,  en: "( I can't help but repeat myself )" },
-      { time: 20,  en: "( I know it's not your fault )" },
-      { time: 27,  en: "( Still the same, nothing has changed )" },
-      { time: 34,  en: "( I can't help but repeat myself )" },
-      { time: 41,  en: "( I know it's not your fault )" },
-      { time: 48,  en: "( Still the same, nothing has changed )" },
-      { time: 56,  en: "( ♪ ... )" },
-      { time: 68,  en: "( Too close to the flame, burn out )" },
-      { time: 75,  en: "( I can't handle change )" },
-      { time: 89,  en: "( I can't handle change )" },
-      { time: 103, en: "( ♪ ... )" },
-      { time: 115, en: "( Nothing has changed! )" },
-      { time: 129, en: "( I can't handle change! )" },
-      { time: 143, en: "( Too close to the flame, burn out! )" },
-      { time: 158, en: "( ... )" },
-      { time: 165, en: "( Floating above the quiet night... )" }
+      { time: 11,  en: "( Intro Verse — Line 1 )" },
+      { time: 18,  en: "( Intro Verse — Line 2 )" },
+      { time: 25,  en: "( Intro Verse — Line 3 )" },
+      { time: 33,  en: "( Intro Verse — Line 4 )" },
+      { time: 45,  en: "( Chorus — Line 1 )" },
+      { time: 60,  en: "( Chorus — Line 2 )" },
+      { time: 75,  en: "( Verse 2 — Line 1 )" },
+      { time: 95,  en: "( Verse 2 — Line 2 )" },
+      { time: 115, en: "( 1:55 — Peak / Running )" },
+      { time: 138, en: "( Outro / Burn Out )" },
+      { time: 160, en: "( 2:40 — Floating Above the Night... )" }
     ];
 
     function adjustSync(delta) {
@@ -530,15 +537,14 @@
       return obj;
     }
 
-    // Matched directly to your uploaded GitHub filenames
     const rooftopAsset = loadAsset('rooftop.jpg.PNG');
     const streetAsset  = loadAsset('street.jpg.PNG');
     const skyAsset     = loadAsset('sky.jpg.PNG');
 
     function onYouTubeIframeAPIReady() {
       ytPlayer = new YT.Player('yt-player', {
-        height: '78',
-        width: '140',
+        height: '82',
+        width: '148',
         videoId: VIDEO_ID,
         playerVars: {
           playsinline: 1,
@@ -625,6 +631,7 @@
 
     function enterRooftop() {
       currentState = STATE.ROOFTOP;
+      fallbackStartTime = null;
       if (windGain) windGain.gain.setTargetAtTime(0.035, audioCtx.currentTime, 0.5);
       document.getElementById('rooftop-hotspot').style.display = 'flex';
       document.getElementById('playing-ui').style.display = 'none';
@@ -637,6 +644,7 @@
 
     function openPlayerMenu() {
       if (ytReady && ytPlayer) ytPlayer.pauseVideo();
+      fallbackStartTime = null;
       currentState = STATE.PLAYER;
       document.getElementById('rooftop-hotspot').style.display = 'none';
       document.getElementById('yt-wrapper').classList.remove('visible');
@@ -711,6 +719,7 @@
       document.getElementById('yt-wrapper').classList.add('visible');
       document.getElementById('yt-tap-hint').style.display = 'block';
 
+      // Trigger YouTube immediately inside user gesture
       if (ytReady && ytPlayer) {
         ytPlayer.unMute();
         ytPlayer.setVolume(100);
@@ -718,10 +727,14 @@
         ytPlayer.playVideo();
       }
 
+      // Start fallback clock immediately so scenes & lyrics run even before user taps YT play
+      fallbackStartTime = Date.now();
+      fallbackSeekOffset = 0;
+
       const curtain = document.getElementById('fade-curtain');
       setTimeout(() => {
         curtain.style.opacity = '1';
-      }, 250);
+      }, 200);
 
       setTimeout(() => {
         document.getElementById('screen-player').style.display = 'none';
@@ -735,7 +748,7 @@
         document.getElementById('lyric-en').textContent = lyricsTimeline[0].en;
 
         curtain.style.opacity = '0';
-      }, 1000);
+      }, 850);
     }
 
     function closeInfoModal() {
@@ -770,6 +783,7 @@
     function triggerGlitchEnding() {
       if (currentState === STATE.GLITCH) return;
       currentState = STATE.GLITCH;
+      fallbackStartTime = null;
       if (ytReady && ytPlayer) ytPlayer.pauseVideo();
       playSoftStaticSound(1.2);
       document.getElementById('lyric-box').style.display = 'none';
@@ -784,14 +798,18 @@
 
     function resetToRooftop(withGlitch) {
       if (ytReady && ytPlayer) ytPlayer.pauseVideo();
+      fallbackStartTime = null;
       if (withGlitch) triggerGlitchEnding();
       else enterRooftop();
     }
 
     function seekTo(sec) {
-      if (!ytReady || !ytPlayer) return;
-      ytPlayer.seekTo(sec, true);
-      ytPlayer.playVideo();
+      fallbackStartTime = Date.now();
+      fallbackSeekOffset = sec;
+      if (ytReady && ytPlayer) {
+        ytPlayer.seekTo(sec, true);
+        ytPlayer.playVideo();
+      }
       if (sec < RUN_START_SEC) {
         currentState = STATE.WALKING;
         hasTriggeredBlink = false;
@@ -1072,8 +1090,11 @@
       const W = window.innerWidth;
       const H = window.innerHeight;
 
-      if (ytReady && ytPlayer && (currentState === STATE.WALKING || currentState === STATE.RUNNING || currentState === STATE.FLOATING)) {
-        const rawSec = ytPlayer.getCurrentTime() || 0;
+      if (currentState === STATE.WALKING || currentState === STATE.RUNNING || currentState === STATE.FLOATING) {
+        const ytSec = (ytReady && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') ? ytPlayer.getCurrentTime() : 0;
+        const fallbackSec = fallbackStartTime ? ((Date.now() - fallbackStartTime) / 1000 + fallbackSeekOffset) : 0;
+        const rawSec = ytSec > 0.1 ? ytSec : fallbackSec;
+
         const curSec = Math.max(0, rawSec + lyricOffset);
         const mins = String(Math.floor(rawSec / 60)).padStart(2, '0');
         const secs = String(Math.floor(rawSec % 60)).padStart(2, '0');
@@ -1115,3 +1136,4 @@
   </script>
 </body>
 </html>
+
