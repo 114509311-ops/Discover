@@ -24,7 +24,6 @@
       overflow: hidden;
     }
 
-    /* 主畫布：所有場景都透過這裡渲染成 1-bit 黑白點陣風格 */
     #dither-canvas {
       position: fixed;
       inset: 0;
@@ -34,7 +33,6 @@
       z-index: 1;
     }
 
-    /* UI 覆蓋層 */
     .ui-layer {
       position: fixed;
       inset: 0;
@@ -110,44 +108,43 @@
       50% { opacity: 0; }
     }
 
-    /* 畫面 1：頂樓隨身聽點擊熱區 */
+    /* 第一視角頂樓：隨身聽點擊熱區（對準畫面下方雙手捧著的 CD 機） */
     #rooftop-hotspot {
       position: fixed;
-      left: 44%;
-      top: 54%;
-      width: 120px;
-      height: 120px;
+      left: 50%;
+      top: 72%;
+      width: 170px;
+      height: 130px;
       transform: translate(-50%, -50%);
-      border: 2px dashed rgba(255, 255, 255, 0.7);
-      border-radius: 50%;
+      border: 1px dashed rgba(255, 255, 255, 0.55);
+      border-radius: 20px;
       display: none;
-      align-items: center;
+      align-items: flex-end;
       justify-content: center;
-      animation: pulse 1.8s infinite;
+      padding-bottom: 8px;
+      animation: pulse 2s infinite;
       z-index: 15;
     }
 
     #rooftop-hotspot span {
-      position: absolute;
-      bottom: -28px;
       white-space: nowrap;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       background: #000;
-      padding: 2px 6px;
+      padding: 2px 8px;
       border: 1px solid #fff;
     }
 
     @keyframes pulse {
-      0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.6; }
-      50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+      0%, 100% { border-color: rgba(255, 255, 255, 0.3); }
+      50% { border-color: rgba(255, 255, 255, 1); }
     }
 
-    /* 畫面 2：CD 隨身聽拖放介面（對應概念圖第三張） */
+    /* 畫面 2：CD 隨身聽拖放介面 */
     #screen-player {
       position: fixed;
       inset: 0;
       z-index: 20;
-      background: rgba(0, 0, 0, 0.92);
+      background: rgba(0, 0, 0, 0.94);
       display: none;
       grid-template-columns: 1.2fr 0.8fr;
       padding: 24px;
@@ -164,7 +161,6 @@
       padding: 20px;
     }
 
-    /* 開蓋式 CD 隨身聽造型 */
     .walkman-lid {
       width: 190px;
       height: 110px;
@@ -247,7 +243,6 @@
       line-height: 1.2;
     }
 
-    /* Info 彈窗 */
     #info-modal {
       position: fixed;
       inset: 12%;
@@ -260,7 +255,6 @@
       justify-content: space-between;
     }
 
-    /* 歌詞字幕框（參考圖一風格） */
     #lyric-box {
       position: fixed;
       bottom: 8%;
@@ -286,7 +280,6 @@
       text-shadow: 2px 2px 0 #000, -2px -2px 0 #000;
     }
 
-    /* 頂部控制列 */
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -309,7 +302,6 @@
       color: #000;
     }
 
-    /* 眨眼黑幕轉場（上下眼皮） */
     .eyelid {
       position: fixed;
       left: 0;
@@ -322,7 +314,6 @@
     #eyelid-top { top: 0; border-bottom: 2px solid #fff; }
     #eyelid-bottom { bottom: 0; border-top: 2px solid #fff; }
 
-    /* 畫面淡入淡出黑幕 */
     #fade-curtain {
       position: fixed;
       inset: 0;
@@ -333,7 +324,6 @@
       transition: opacity 1.2s ease;
     }
 
-    /* 隱藏的 YouTube 播放器 */
     #yt-container {
       position: fixed;
       width: 1px;
@@ -342,7 +332,6 @@
       pointer-events: none;
     }
 
-    /* 除錯時間跳轉列（方便報告 Demo 時快速測試各段落） */
     #demo-controls {
       position: fixed;
       bottom: 12px;
@@ -357,10 +346,8 @@
 </head>
 <body>
 
-  <!-- 1-bit 點陣主畫布 -->
   <canvas id="dither-canvas"></canvas>
 
-  <!-- 眨眼與淡入淡出遮罩 -->
   <div id="eyelid-top" class="eyelid"></div>
   <div id="eyelid-bottom" class="eyelid"></div>
   <div id="fade-curtain"></div>
@@ -373,9 +360,9 @@
     <div class="blink-text">Tap screen to start</div>
   </div>
 
-  <!-- 頂樓隨身聽點擊熱區 -->
+  <!-- 第一視角頂樓：雙手隨身聽點擊熱區 -->
   <div id="rooftop-hotspot" class="interactive">
-    <span>[ CLICK WALKMAN ]</span>
+    <span>[ TAP CD PLAYER ]</span>
   </div>
 
   <!-- 畫面 2：CD 隨身聽拖放選單 -->
@@ -407,7 +394,7 @@
         專案名稱：DiscOver<br>
         選曲：Roar - I Can't Handle Change<br><br>
         「每一次聽見旋律與歌詞，腦海裡都會浮現一段夜色裡的畫面。」<br>
-        從頂樓戴上耳機、走進人群、壓抑不住地狂奔，直到在星空下抽離失重。<br><br>
+        從頂樓俯瞰夜街、走進人群、壓抑不住地狂奔，直到在星空下抽離失重。<br><br>
         操作提示：點擊夜街擦身而過的路人或看板可觸發隱藏歌詞碎片。
       </p>
     </div>
@@ -432,7 +419,7 @@
     </div>
   </div>
 
-  <!-- 方便 Demo 展示的秒數跳轉器 -->
+  <!-- Demo 秒數跳轉列 -->
   <div id="demo-controls">
     <button class="pixel-btn interactive" onclick="seekTo(0)">0:00 漫步</button>
     <button class="pixel-btn interactive" onclick="seekTo(113)">1:53 準備狂奔</button>
@@ -443,20 +430,16 @@
 
   <div id="yt-container"><div id="yt-player"></div></div>
 
-  <!-- 載入 YouTube iFrame API -->
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    // ==========================================
-    // 1. 狀態與全域變數設定
-    // ==========================================
     const STATE = {
       START: 'START',
       ROOFTOP: 'ROOFTOP',
       PLAYER: 'PLAYER',
-      WALKING: 'WALKING',   // 0:00 - 1:54 第一人稱夜街行走
-      RUNNING: 'RUNNING',   // 1:55 - 2:39 情緒爆發往前狂奔
-      FLOATING: 'FLOATING', // 2:45 - 結束 第三視角星空漂浮
-      GLITCH: 'GLITCH'      // 歌曲結束雜訊重啟
+      WALKING: 'WALKING',
+      RUNNING: 'RUNNING',
+      FLOATING: 'FLOATING',
+      GLITCH: 'GLITCH'
     };
 
     let currentState = STATE.START;
@@ -465,12 +448,10 @@
     let audioCtx = null;
     let windGain = null;
 
-    // 時間軸里程碑（秒）
-    const RUN_START_SEC = 115;   // 1:55 開始狂奔
-    const BLINK_START_SEC = 160; // 2:40 兩次眨眼切換第三視角
+    const RUN_START_SEC = 115;
+    const BLINK_START_SEC = 160;
     let hasTriggeredBlink = false;
 
-    // 歌詞時間軸
     const lyricsTimeline = [
       { time: 8,   en: "(I can't help but repeat myself)", zh: "（我忍不住一再重複著同樣的自己）" },
       { time: 22,  en: "(I know it's not your fault)", zh: "（我知道這並不是你的錯）" },
@@ -481,14 +462,11 @@
       { time: 165, en: "(Floating above the quiet night...)", zh: "（抽離地面，漂浮在寂靜的夜空裡……）" }
     ];
 
-    // ==========================================
-    // 2. YouTube API 初始化（Roar - I Can't Handle Change）
-    // ==========================================
     function onYouTubeIframeAPIReady() {
       ytPlayer = new YT.Player('yt-player', {
         height: '100',
         width: '100',
-        videoId: 'SD5engyV4hU', // Roar - I Can't Handle Change 官方音訊
+        videoId: 'SD5engyV4hU',
         playerVars: {
           playsinline: 1,
           controls: 0,
@@ -507,15 +485,11 @@
       });
     }
 
-    // ==========================================
-    // 3. Web Audio API 環境音效（頂樓風聲 + 結尾雜訊音）
-    // ==========================================
     function initAmbientSound() {
       if (audioCtx) return;
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       audioCtx = new AudioContext();
 
-      // 產生白噪音緩衝區
       const bufferSize = 2 * audioCtx.sampleRate;
       const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const output = noiseBuffer.getChannelData(0);
@@ -527,7 +501,6 @@
       whiteNoise.buffer = noiseBuffer;
       whiteNoise.loop = true;
 
-      // 低通濾波器模擬夜晚頂樓微風
       const filter = audioCtx.createBiquadFilter();
       filter.type = 'lowpass';
       filter.frequency.value = 320;
@@ -555,9 +528,6 @@
       noise.start();
     }
 
-    // ==========================================
-    // 4. 流程控制：Start -> 頂樓 -> 隨身聽 -> 夜街 -> 星空 -> 雜訊
-    // ==========================================
     document.getElementById('screen-start').addEventListener('click', () => {
       initAmbientSound();
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
@@ -589,9 +559,6 @@
       enterRooftop();
     }
 
-    // ==========================================
-    // 5. CD 拖曳與磁吸判定（支援滑鼠 + 手機觸控 Pointer Events）
-    // ==========================================
     const dropzone = document.getElementById('cd-dropzone');
     document.querySelectorAll('.cd-item').forEach(cd => {
       let startX = 0, startY = 0, isDragging = false;
@@ -610,7 +577,6 @@
         const dy = e.clientY - startY;
         cd.style.transform = `translate(${dx}px, ${dy}px) scale(1.08)`;
 
-        // 計算與隨身聽圓盤中心距離（磁吸範圍）
         const cdRect = cd.getBoundingClientRect();
         const dzRect = dropzone.getBoundingClientRect();
         const dist = Math.hypot(
@@ -643,7 +609,6 @@
     });
 
     function handleCdInserted(cdType) {
-      // 蓋上隨身聽蓋子
       document.getElementById('walkman-lid').classList.add('closed');
 
       if (cdType === 'info') {
@@ -653,7 +618,6 @@
         return;
       }
 
-      // 放入 Roar 主打歌 -> 畫面淡出 -> 淡入第一人稱夜街
       const curtain = document.getElementById('fade-curtain');
       setTimeout(() => {
         curtain.style.opacity = '1';
@@ -682,28 +646,23 @@
       document.getElementById('walkman-lid').classList.remove('closed');
     }
 
-    // 2:40 兩次閉眼睜眼轉場 -> 切換第三視角星空漂浮
     function playDoubleBlinkTransition() {
       const topLid = document.getElementById('eyelid-top');
       const botLid = document.getElementById('eyelid-bottom');
 
-      // 第一次閉眼
       topLid.style.height = '52%';
       botLid.style.height = '52%';
 
-      // 第一次睜眼（仍在混亂街道）
       setTimeout(() => {
         topLid.style.height = '18%';
         botLid.style.height = '18%';
       }, 380);
 
-      // 第二次用力閉眼
       setTimeout(() => {
         topLid.style.height = '52%';
         botLid.style.height = '52%';
       }, 850);
 
-      // 切換場景為第三視角星空漂浮，並緩緩睜眼
       setTimeout(() => {
         currentState = STATE.FLOATING;
         topLid.style.height = '0%';
@@ -711,7 +670,6 @@
       }, 1350);
     }
 
-    // 歌曲結束：黑白雜訊爆發 -> 切回頂樓循環
     function triggerGlitchEnding() {
       if (currentState === STATE.GLITCH) return;
       currentState = STATE.GLITCH;
@@ -739,9 +697,6 @@
       if (sec < RUN_START_SEC) {
         currentState = STATE.WALKING;
         hasTriggeredBlink = false;
-      } else if (sec < BLINK_START_SEC) {
-        currentState = STATE.RUNNING;
-        hasTriggeredBlink = false;
       } else {
         currentState = STATE.RUNNING;
         hasTriggeredBlink = false;
@@ -749,18 +704,16 @@
     }
 
     // ==========================================
-    // 6. 1-Bit 點陣渲染引擎 & 2.5D 場景動畫迴圈
+    // 6. 乾淨線稿 + 局部 1-Bit 點陣渲染引擎
     // ==========================================
     const canvas = document.getElementById('dither-canvas');
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
-    // 降低解析度以呈現復古點陣顆粒感（類似參考圖的細膩網點）
     const RENDER_W = 360;
     const RENDER_H = 240;
     canvas.width = RENDER_W;
     canvas.height = RENDER_H;
 
-    // 4x4 Bayer 矩陣：即時把任何灰階畫面轉換成 1-bit 點陣網點
     const bayerMatrix = [
       [ 0,  8,  2, 10],
       [12,  4, 14,  6],
@@ -775,32 +728,42 @@
         for (let x = 0; x < RENDER_W; x++) {
           const idx = (y * RENDER_W + x) * 4;
           const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
-          const threshold = (bayerMatrix[y % 4][x % 4] / 16) * 255;
-          const val = lum > threshold ? 255 : 0;
-          data[idx] = data[idx + 1] = data[idx + 2] = val;
+          // 提高暗部截止閾值，讓純黑背景保持乾淨無雜點
+          if (lum < 18) {
+            data[idx] = data[idx + 1] = data[idx + 2] = 0;
+          } else {
+            const threshold = (bayerMatrix[y % 4][x % 4] / 16) * 255;
+            const val = lum > threshold ? 255 : 0;
+            data[idx] = data[idx + 1] = data[idx + 2] = val;
+          }
         }
       }
       ctx.putImageData(imgData, 0, 0);
     }
 
-    // 街道物件池（路燈、便利商店看板、擦身而過的路人）
-    const streetObjects = Array.from({ length: 16 }, (_, i) => ({
-      z: (i + 1) / 16,
+    // 頂樓往下俯瞰的樓下小行人
+    const pedestriansBelow = [
+      { x: 40,  y: 78, vx:  0.18, dir: 1 },
+      { x: 290, y: 92, vx: -0.14, dir: -1 },
+      { x: 150, y: 84, vx:  0.11, dir: 1 }
+    ];
+
+    // 夜街行走物件池
+    const streetObjects = Array.from({ length: 14 }, (_, i) => ({
+      z: (i + 1) / 14,
       side: i % 2 === 0 ? -1 : 1,
       type: i % 3 === 0 ? 'shop' : (i % 3 === 1 ? 'person' : 'lamp')
     }));
 
-    // 星空粒子
-    const stars = Array.from({ length: 90 }, () => ({
+    const stars = Array.from({ length: 65 }, () => ({
       x: Math.random() * RENDER_W,
       y: Math.random() * RENDER_H,
-      size: Math.random() > 0.7 ? 2 : 1,
-      speed: 0.15 + Math.random() * 0.4
+      size: Math.random() > 0.75 ? 2 : 1,
+      speed: 0.15 + Math.random() * 0.35
     }));
 
     let frame = 0;
 
-    // 點擊夜街場景可觸發互動歌詞閃現
     canvas.addEventListener('click', () => {
       if (currentState === STATE.WALKING || currentState === STATE.RUNNING) {
         const snippets = [
@@ -814,63 +777,148 @@
       }
     });
 
-    function drawRooftopScene(t) {
-      // 深灰夜空漸層（經過 Dither 會變成細膩星空點陣）
-      const sky = ctx.createLinearGradient(0, 0, 0, RENDER_H);
-      sky.addColorStop(0, '#080808');
-      sky.addColorStop(1, '#3a3a3a');
-      ctx.fillStyle = sky;
+    // ==========================================
+    // 全新設計：第一視角坐在頂樓邊緣往下看（乾淨俐落線稿風）
+    // ==========================================
+    function drawRooftopFirstPersonScene(t) {
+      // 1. 純黑背景（乾淨無雜點）
+      ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, RENDER_W, RENDER_H);
 
-      // 彎月
-      ctx.fillStyle = '#fff';
+      // 2. 俯瞰下方馬路與人行道線條（畫面中上半部）
+      ctx.strokeStyle = '#666';
+      ctx.lineWidth = 1;
+      // 馬路邊緣線與人行道
       ctx.beginPath();
-      ctx.arc(65, 45, 16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#111';
-      ctx.beginPath();
-      ctx.arc(72, 41, 14, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(0, 62);  ctx.lineTo(RENDER_W, 62);
+      ctx.moveTo(0, 108); ctx.lineTo(RENDER_W, 108);
+      ctx.stroke();
 
-      // 遠方城市大樓剪影與微光窗戶
-      ctx.fillStyle = '#1a1a1a';
-      ctx.fillRect(10, 120, 45, 120);
-      ctx.fillRect(62, 100, 55, 140);
-      ctx.fillRect(250, 110, 60, 130);
+      // 馬路虛線
+      ctx.setLineDash([10, 12]);
+      ctx.beginPath();
+      ctx.moveTo(0, 85); ctx.lineTo(RENDER_W, 85);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 對街屋頂微弱輪廓與幾點窗光
+      ctx.strokeStyle = '#444';
+      ctx.strokeRect(20, 12, 85, 38);
+      ctx.strokeRect(245, 16, 95, 34);
       ctx.fillStyle = '#bbb';
-      for (let i = 0; i < 8; i++) {
-        ctx.fillRect(72 + (i % 3) * 14, 112 + Math.floor(i / 3) * 16, 5, 7);
-      }
+      ctx.fillRect(35, 24, 6, 4);
+      ctx.fillRect(72, 30, 6, 4);
+      ctx.fillRect(268, 26, 6, 4);
 
-      // 頂樓地面與欄杆
-      ctx.fillStyle = '#555';
-      ctx.fillRect(0, 175, RENDER_W, 65);
+      // 3. 樓下緩緩走過的小行人（俯瞰視角小剪影＋微弱路燈光圈）
+      pedestriansBelow.forEach(p => {
+        p.x += p.vx;
+        if (p.x > RENDER_W + 15) p.x = -15;
+        if (p.x < -15) p.x = RENDER_W + 15;
+
+        const step = Math.sin(t * 0.1 + p.x) * 1.2;
+        // 地上微弱投影
+        ctx.fillStyle = '#333';
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 7, 5, 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 小行人白色線條輪廓
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y - 3 + step * 0.3, 2.2, 0, Math.PI * 2); // 頭
+        ctx.fill();
+        ctx.fillRect(p.x - 1.5, p.y, 3, 6); // 身體
+      });
+
+      // 4. 頂樓水泥女兒牆邊緣（畫面中下方，形成強烈的高處俯瞰空間感）
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 132, RENDER_W, 108);
+
+      // 水泥牆頂面（帶一點細膩點陣質感區分高低差）
+      ctx.fillStyle = '#282828';
+      ctx.fillRect(0, 132, RENDER_W, 24);
+
       ctx.strokeStyle = '#fff';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(0, 145); ctx.lineTo(RENDER_W, 145);
-      ctx.moveTo(0, 160); ctx.lineTo(RENDER_W, 160);
-      for (let x = 20; x < RENDER_W; x += 45) {
-        ctx.moveTo(x, 145); ctx.lineTo(x, 175);
-      }
+      ctx.moveTo(0, 132); ctx.lineTo(RENDER_W, 132);
+      ctx.moveTo(0, 156); ctx.lineTo(RENDER_W, 156);
       ctx.stroke();
 
-      // 坐在頂樓的主角剪影
-      const breathe = Math.sin(t * 0.04) * 1.5;
+      // 5. 第一視角：坐在邊緣往下垂的雙腿/鞋尖
       ctx.fillStyle = '#000';
-      // 身體與腿
-      ctx.beginPath();
-      ctx.arc(165, 125 + breathe, 12, 0, Math.PI * 2); // 頭
-      ctx.fillRect(154, 138 + breathe, 22, 36);        // 軀幹
-      ctx.fillRect(168, 165, 28, 12);                  // 坐姿腿部
-      ctx.fill();
+      ctx.strokeStyle = '#888';
+      ctx.lineWidth = 1.5;
+      // 左腳與右腳鞋尖從水泥牆緣伸出
+      ctx.strokeRect(112, 148, 22, 34);
+      ctx.strokeRect(226, 148, 22, 34);
 
-      // 手上發光的 CD 隨身聽
-      const glow = 180 + Math.sin(t * 0.08) * 75;
-      ctx.fillStyle = `rgb(${glow},${glow},${glow})`;
+      // 6. 第一視角特寫：雙手捧著 CD 隨身聽與裡面的光碟
+      const floatY = Math.sin(t * 0.04) * 1.5;
+      const cx = RENDER_W / 2;
+      const cy = 176 + floatY;
+
+      // 隨身聽外殼（圓角方形，純黑底＋俐落白線）
+      ctx.fillStyle = '#000';
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(155, 148 + breathe, 7, 0, Math.PI * 2);
+      ctx.roundRect(cx - 46, cy - 38, 92, 76, 16);
       ctx.fill();
+      ctx.stroke();
+
+      // 隨身聽透明圓窗與裡面的 CD 光碟
+      ctx.fillStyle = '#222';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 2, 27, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 旋轉的 CD 反光扇形線條
+      const angle = t * 0.05;
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 2, 19, angle, angle + 1.1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy - 2, 19, angle + Math.PI, angle + Math.PI + 1.1);
+      ctx.stroke();
+
+      // CD 中心孔
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 2, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 隨身聽下方小按鈕與耳機線
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(cx - 22, cy + 29, 8, 3);
+      ctx.fillRect(cx - 4,  cy + 29, 8, 3);
+      ctx.fillRect(cx + 14, cy + 29, 8, 3);
+
+      // 從右側接出來的耳機線往上延伸（連接到玩家耳朵）
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx + 46, cy - 10);
+      ctx.bezierCurveTo(cx + 75, cy - 15, cx + 65, cy + 45, cx + 95, cy + 70);
+      ctx.stroke();
+
+      // 左右雙手握住隨身聽兩側的簡潔線條
+      ctx.fillStyle = '#000';
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      // 左手
+      ctx.beginPath();
+      ctx.roundRect(cx - 58, cy - 12, 16, 36, 8);
+      ctx.fill(); ctx.stroke();
+      // 右手
+      ctx.beginPath();
+      ctx.roundRect(cx + 42, cy - 12, 16, 36, 8);
+      ctx.fill(); ctx.stroke();
     }
 
     function drawStreetScene(t, isRunning) {
@@ -881,34 +929,29 @@
       ctx.save();
       ctx.translate(shakeX, bobY);
 
-      // 夜空與地面透視
-      ctx.fillStyle = '#0c0c0c';
+      ctx.fillStyle = '#000';
       ctx.fillRect(-10, -10, RENDER_W + 20, RENDER_H + 20);
 
       const horizonY = 112;
       const vanishX = RENDER_W / 2;
 
-      // 柏油路面灰階漸層
-      const roadGrad = ctx.createLinearGradient(0, horizonY, 0, RENDER_H);
-      roadGrad.addColorStop(0, '#181818');
-      roadGrad.addColorStop(1, '#666666');
-      ctx.fillStyle = roadGrad;
+      // 乾淨的道路透視邊線
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(vanishX - 16, horizonY);
-      ctx.lineTo(vanishX + 16, horizonY);
-      ctx.lineTo(RENDER_W + 40, RENDER_H + 10);
-      ctx.lineTo(-40, RENDER_H + 10);
-      ctx.fill();
+      ctx.moveTo(vanishX - 16, horizonY); ctx.lineTo(-40, RENDER_H + 10);
+      ctx.moveTo(vanishX + 16, horizonY); ctx.lineTo(RENDER_W + 40, RENDER_H + 10);
+      ctx.stroke();
 
-      // 道路中線標線
-      ctx.strokeStyle = '#ddd';
-      ctx.lineWidth = 2;
+      // 道路虛線
+      ctx.strokeStyle = '#888';
+      ctx.setLineDash([8, 10]);
       ctx.beginPath();
       ctx.moveTo(vanishX, horizonY);
       ctx.lineTo(vanishX, RENDER_H + 10);
       ctx.stroke();
+      ctx.setLineDash([]);
 
-      // 更新並繪製兩側擦身而過的店家、路人與路燈（由遠到近排序）
       streetObjects.forEach(obj => {
         obj.z -= speed;
         if (obj.z <= 0.02) {
@@ -924,24 +967,28 @@
         const y = horizonY + (18 * scale);
 
         if (obj.type === 'shop') {
-          // 便利商店 / 店家發光櫥窗
           const w = 36 * scale;
           const h = 48 * scale;
-          ctx.fillStyle = '#252525';
+          ctx.fillStyle = '#000';
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 1.5;
           ctx.fillRect(obj.side > 0 ? x : x - w, y - h, w, h);
-          ctx.fillStyle = '#d8d8d8';
-          ctx.fillRect(obj.side > 0 ? x + 3 : x - w + 3, y - h * 0.7, w - 6, h * 0.45);
+          ctx.strokeRect(obj.side > 0 ? x : x - w, y - h, w, h);
+          // 店家亮窗
+          ctx.fillStyle = '#666';
+          ctx.fillRect(obj.side > 0 ? x + 4 : x - w + 4, y - h * 0.65, w - 8, h * 0.4);
         } else if (obj.type === 'person') {
-          // 擦身而過的路人剪影
           const h = 28 * scale;
           const w = 9 * scale;
-          ctx.fillStyle = '#050505';
+          ctx.fillStyle = '#000';
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 1.5;
           ctx.fillRect(x - w / 2, y - h, w, h);
+          ctx.strokeRect(x - w / 2, y - h, w, h);
           ctx.beginPath();
-          ctx.arc(x, y - h - 3 * scale, 3.5 * scale, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.arc(x, y - h - 4 * scale, 3.5 * scale, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
         } else {
-          // 路燈與光暈
           const h = 44 * scale;
           ctx.strokeStyle = '#fff';
           ctx.lineWidth = Math.max(1, 1.5 * scale);
@@ -950,17 +997,13 @@
           ctx.lineTo(x, y - h);
           ctx.stroke();
 
-          const lightGrad = ctx.createRadialGradient(x, y - h, 1, x, y - h, 18 * scale);
-          lightGrad.addColorStop(0, 'rgba(255,255,255,0.95)');
-          lightGrad.addColorStop(1, 'rgba(255,255,255,0)');
-          ctx.fillStyle = lightGrad;
+          ctx.fillStyle = '#fff';
           ctx.beginPath();
-          ctx.arc(x, y - h, 18 * scale, 0, Math.PI * 2);
+          ctx.arc(x, y - h, 2.5 * scale, 0, Math.PI * 2);
           ctx.fill();
         }
       });
 
-      // 狂奔時加上速度線
       if (isRunning) {
         ctx.strokeStyle = '#fff';
         ctx.lineWidth = 1;
@@ -977,10 +1020,9 @@
     }
 
     function drawFloatingStarScene(t) {
-      ctx.fillStyle = '#050505';
+      ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, RENDER_W, RENDER_H);
 
-      // 流動的星海
       ctx.fillStyle = '#fff';
       stars.forEach(s => {
         s.y -= s.speed;
@@ -988,17 +1030,16 @@
         ctx.fillRect(s.x, s.y, s.size, s.size);
       });
 
-      // 右上角發光大月亮
-      const moonGrad = ctx.createRadialGradient(285, 55, 8, 285, 55, 45);
-      moonGrad.addColorStop(0, '#fff');
-      moonGrad.addColorStop(0.4, '#888');
-      moonGrad.addColorStop(1, '#000');
-      ctx.fillStyle = moonGrad;
+      // 彎月
+      ctx.fillStyle = '#fff';
       ctx.beginPath();
-      ctx.arc(285, 55, 45, 0, Math.PI * 2);
+      ctx.arc(285, 55, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.arc(276, 49, 20, 0, Math.PI * 2);
       ctx.fill();
 
-      // 第三視角：無重力漂浮在夜空中的主角
       const floatY = RENDER_H / 2 + Math.sin(t * 0.03) * 12;
       const floatAngle = Math.sin(t * 0.02) * 0.15 - 0.25;
 
@@ -1006,27 +1047,16 @@
       ctx.translate(RENDER_W / 2 - 15, floatY);
       ctx.rotate(floatAngle);
 
-      // 柔和白色背光輪廓
-      const aura = ctx.createRadialGradient(0, 0, 5, 0, 0, 48);
-      aura.addColorStop(0, 'rgba(255,255,255,0.65)');
-      aura.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = aura;
-      ctx.beginPath();
-      ctx.arc(0, 0, 48, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 漂浮人物身體與四肢
       ctx.fillStyle = '#000';
       ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(-22, -4, 9, 0, Math.PI * 2); // 頭
+      ctx.arc(-22, -4, 9, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
 
-      ctx.fillRect(-12, -8, 28, 12);      // 軀幹
+      ctx.fillRect(-12, -8, 28, 12);
       ctx.strokeRect(-12, -8, 28, 12);
 
-      // 展開的手臂與微彎的雙腿
       ctx.beginPath();
       ctx.moveTo(-6, -8); ctx.lineTo(-14, -22);
       ctx.moveTo(-4, 4);  ctx.lineTo(-10, 18);
@@ -1038,7 +1068,6 @@
     }
 
     function drawGlitchScene() {
-      // 參考最後一張圖：強烈的黑白方塊位移與電視雪花雜訊
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, RENDER_W, RENDER_H);
       for (let i = 0; i < 160; i++) {
@@ -1052,14 +1081,12 @@
     function renderLoop() {
       frame++;
 
-      // 同步 YouTube 歌曲秒數與狀態切換
       if (ytReady && (currentState === STATE.WALKING || currentState === STATE.RUNNING || currentState === STATE.FLOATING)) {
         const curSec = ytPlayer.getCurrentTime() || 0;
         const mins = String(Math.floor(curSec / 60)).padStart(2, '0');
         const secs = String(Math.floor(curSec % 60)).padStart(2, '0');
         document.getElementById('time-display').textContent = `${mins}:${secs} / 03:18`;
 
-        // 更新時間軸歌詞
         for (let i = lyricsTimeline.length - 1; i >= 0; i--) {
           if (curSec >= lyricsTimeline[i].time) {
             document.getElementById('lyric-en').textContent = lyricsTimeline[i].en;
@@ -1068,21 +1095,18 @@
           }
         }
 
-        // 1:55 切換為狂奔
         if (curSec >= RUN_START_SEC && curSec < BLINK_START_SEC && currentState === STATE.WALKING) {
           currentState = STATE.RUNNING;
         }
 
-        // 2:40 觸發兩次眨眼並切換第三視角星空
         if (curSec >= BLINK_START_SEC && !hasTriggeredBlink) {
           hasTriggeredBlink = true;
           playDoubleBlinkTransition();
         }
       }
 
-      // 繪製對應場景
       if (currentState === STATE.ROOFTOP || currentState === STATE.PLAYER || currentState === STATE.START) {
-        drawRooftopScene(frame);
+        drawRooftopFirstPersonScene(frame);
         apply1BitDither();
       } else if (currentState === STATE.WALKING) {
         drawStreetScene(frame, false);
