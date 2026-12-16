@@ -1,7 +1,3 @@
-這份完整程式碼已經幫你整合好了，直接整份複製貼上覆蓋 index.html 即可：
- * 放入 CD 立刻開跑（不卡住）：拖放放開光碟的當下會同步觸發播放；即使瀏覽器阻擋自動出聲，系統計時器也會立刻接手讓夜街走路、歌詞時間軸、1:55 狂奔與 2:40 星空漂浮正常推進，不會停在原地。
- * 醒目英文播放指示：右上角加入了閃爍提示框 ▲ TAP PLAY FOR AUDIO，一旦使用者點下播放鍵，提示框會自動隱藏，且畫面與歌詞會立刻跟音樂秒數對齊。
- * 歌詞陣列已預留好開頭與主歌段落：lyricsTimeline 已經留好位置與秒數結構，之後你直接把你準備好的英文句子填進去即可。
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -34,6 +30,11 @@
       width: 100vw;
       height: 100vh;
       z-index: 1;
+    }
+
+    /* Hidden video sources rendered onto canvas */
+    .hidden-video {
+      display: none;
     }
 
     .ui-layer {
@@ -392,6 +393,12 @@
 </head>
 <body>
 
+  <!-- Matched directly to your uploaded GitHub video filenames -->
+  <video id="walk-video" class="hidden-video" src="走路.mov" loop muted playsinline preload="auto"></video>
+  <video id="run-video" class="hidden-video" src="衝刺.mov" loop muted playsinline preload="auto"></video>
+  <video id="blink-video" class="hidden-video" src="眨眼.mov" muted playsinline preload="auto"></video>
+  <video id="float-video" class="hidden-video" src="漂浮.mov" loop muted playsinline preload="auto"></video>
+
   <canvas id="scene-canvas"></canvas>
 
   <div id="eyelid-top" class="eyelid"></div>
@@ -440,7 +447,7 @@
         PROJECT: DiscOver<br>
         TRACK: Roar - I Can't Handle Change<br><br>
         "Every melody and lyric paints a quiet nocturnal scene in my mind."<br>
-        From sitting on a rooftop edge with a portable CD player, walking past strangers and glowing storefronts, running when the emotion peaks at 1:55, to drifting weightlessly under the stars at 2:40.
+        From sitting on a rooftop edge with a portable CD player, walking through quiet midnight streets, running when the emotion peaks at 1:55, to drifting weightlessly under the stars at 2:40.
       </p>
     </div>
     <button class="pixel-btn interactive" onclick="closeInfoModal()">[ EJECT DISC ]</button>
@@ -476,7 +483,7 @@
   <div id="demo-controls">
     <button class="pixel-btn interactive" onclick="seekTo(0)">0:00 WALK</button>
     <button class="pixel-btn interactive" onclick="seekTo(113)">1:53 RUN</button>
-    <button class="pixel-btn interactive" onclick="seekTo(158)">2:38 SKY</button>
+    <button class="pixel-btn interactive" onclick="seekTo(158)">2:38 BLINK</button>
     <button class="pixel-btn interactive" onclick="triggerGlitchEnding()">GLITCH</button>
     <button class="pixel-btn interactive" onclick="openPlayerMenu()">CHANGE CD</button>
   </div>
@@ -489,6 +496,7 @@
       PLAYER: 'PLAYER',
       WALKING: 'WALKING',
       RUNNING: 'RUNNING',
+      BLINKING: 'BLINKING',
       FLOATING: 'FLOATING',
       GLITCH: 'GLITCH'
     };
@@ -507,9 +515,7 @@
     const BLINK_START_SEC = 160; // 2:40
     let hasTriggeredBlink = false;
 
-    // ==========================================
-    // 歌詞時間軸（之後可直接在這裡修改或補上開頭段落）
-    // ==========================================
+    // 歌詞時間軸（之後可直接在這裡修改或補上你的英文歌詞）
     const lyricsTimeline = [
       { time: 0,   en: "( ♪ I Can't Handle Change — Intro )" },
       { time: 11,  en: "( Intro Verse — Line 1 )" },
@@ -538,8 +544,50 @@
     }
 
     const rooftopAsset = loadAsset('rooftop.jpg.PNG');
-    const streetAsset  = loadAsset('street.jpg.PNG');
-    const skyAsset     = loadAsset('sky.jpg.PNG');
+
+    // Video elements matched to 走路.mov, 衝刺.mov, 眨眼.mov
+    const walkVideo  = document.getElementById('walk-video');
+    const runVideo   = document.getElementById('run-video');
+    const blinkVideo = document.getElementById('blink-video');
+    const floatVideo = document.getElementById('float-video');
+
+    let walkVideoReady  = false;
+    let runVideoReady   = false;
+    let blinkVideoReady = false;
+    let floatVideoReady = false;
+
+    walkVideo.addEventListener('loadeddata', () => { walkVideoReady = true; });
+    runVideo.addEventListener('loadeddata', () => { runVideoReady = true; });
+    blinkVideo.addEventListener('loadeddata', () => { blinkVideoReady = true; });
+    floatVideo.addEventListener('loadeddata', () => { floatVideoReady = true; });
+
+    // Backup manual loop for 走路.mov, 衝刺.mov, 漂浮.mov
+    [walkVideo, runVideo, floatVideo].forEach(vid => {
+      vid.addEventListener('ended', () => {
+        vid.currentTime = 0;
+        vid.play().catch(() => {});
+      });
+    });
+
+    // When 眨眼.mov finishes playing once, transition seamlessly into FLOATING
+    blinkVideo.addEventListener('ended', () => {
+      if (currentState === STATE.BLINKING) {
+        enterFloatingState();
+      }
+    });
+
+    function ensureVideoPlaying(vid, isReady) {
+      if (!isReady) return;
+      if (vid.paused) {
+        vid.play().catch(() => {});
+      }
+    }
+
+    function pauseAllSceneVideos() {
+      [walkVideo, runVideo, blinkVideo, floatVideo].forEach(v => {
+        if (!v.paused) v.pause();
+      });
+    }
 
     function onYouTubeIframeAPIReady() {
       ytPlayer = new YT.Player('yt-player', {
@@ -560,7 +608,7 @@
               document.getElementById('yt-tap-hint').style.display = 'none';
             }
             if (e.data === YT.PlayerState.ENDED &&
-               (currentState === STATE.WALKING || currentState === STATE.RUNNING || currentState === STATE.FLOATING)) {
+               (currentState === STATE.WALKING || currentState === STATE.RUNNING || currentState === STATE.BLINKING || currentState === STATE.FLOATING)) {
               triggerGlitchEnding();
             }
           }
@@ -632,6 +680,7 @@
     function enterRooftop() {
       currentState = STATE.ROOFTOP;
       fallbackStartTime = null;
+      pauseAllSceneVideos();
       if (windGain) windGain.gain.setTargetAtTime(0.035, audioCtx.currentTime, 0.5);
       document.getElementById('rooftop-hotspot').style.display = 'flex';
       document.getElementById('playing-ui').style.display = 'none';
@@ -644,6 +693,7 @@
 
     function openPlayerMenu() {
       if (ytReady && ytPlayer) ytPlayer.pauseVideo();
+      pauseAllSceneVideos();
       fallbackStartTime = null;
       currentState = STATE.PLAYER;
       document.getElementById('rooftop-hotspot').style.display = 'none';
@@ -719,7 +769,6 @@
       document.getElementById('yt-wrapper').classList.add('visible');
       document.getElementById('yt-tap-hint').style.display = 'block';
 
-      // Trigger YouTube immediately inside user gesture
       if (ytReady && ytPlayer) {
         ytPlayer.unMute();
         ytPlayer.setVolume(100);
@@ -727,7 +776,16 @@
         ytPlayer.playVideo();
       }
 
-      // Start fallback clock immediately so scenes & lyrics run even before user taps YT play
+      // Unlock & start 走路.mov immediately inside user gesture
+      walkVideo.currentTime = 0;
+      walkVideo.play().catch(() => {});
+
+      // Pre-warm 衝刺.mov & 眨眼.mov so transitions on iPad are instant
+      [runVideo, blinkVideo].forEach(v => {
+        v.currentTime = 0;
+        v.play().then(() => v.pause()).catch(() => {});
+      });
+
       fallbackStartTime = Date.now();
       fallbackSeekOffset = 0;
 
@@ -756,28 +814,47 @@
       document.getElementById('walkman-lid').classList.remove('closed');
     }
 
-    function playDoubleBlinkTransition() {
-      const topLid = document.getElementById('eyelid-top');
-      const botLid = document.getElementById('eyelid-bottom');
+    function enterFloatingState() {
+      currentState = STATE.FLOATING;
+      pauseAllSceneVideos();
+      if (floatVideoReady) {
+        floatVideo.currentTime = 0;
+        floatVideo.play().catch(() => {});
+      }
+    }
 
-      topLid.style.height = '52%';
-      botLid.style.height = '52%';
+    function playBlinkTransition() {
+      pauseAllSceneVideos();
+      if (blinkVideoReady && blinkVideo.videoWidth > 0) {
+        currentState = STATE.BLINKING;
+        blinkVideo.currentTime = 0;
+        blinkVideo.play().catch(() => {
+          enterFloatingState();
+        });
+      } else {
+        // Fallback CSS double-blink if 眨眼.mov hasn't finished loading
+        const topLid = document.getElementById('eyelid-top');
+        const botLid = document.getElementById('eyelid-bottom');
 
-      setTimeout(() => {
-        topLid.style.height = '18%';
-        botLid.style.height = '18%';
-      }, 380);
-
-      setTimeout(() => {
         topLid.style.height = '52%';
         botLid.style.height = '52%';
-      }, 850);
 
-      setTimeout(() => {
-        currentState = STATE.FLOATING;
-        topLid.style.height = '0%';
-        botLid.style.height = '0%';
-      }, 1350);
+        setTimeout(() => {
+          topLid.style.height = '18%';
+          botLid.style.height = '18%';
+        }, 380);
+
+        setTimeout(() => {
+          topLid.style.height = '52%';
+          botLid.style.height = '52%';
+        }, 850);
+
+        setTimeout(() => {
+          enterFloatingState();
+          topLid.style.height = '0%';
+          botLid.style.height = '0%';
+        }, 1350);
+      }
     }
 
     function triggerGlitchEnding() {
@@ -785,6 +862,7 @@
       currentState = STATE.GLITCH;
       fallbackStartTime = null;
       if (ytReady && ytPlayer) ytPlayer.pauseVideo();
+      pauseAllSceneVideos();
       playSoftStaticSound(1.2);
       document.getElementById('lyric-box').style.display = 'none';
       document.getElementById('playing-ui').style.display = 'none';
@@ -798,6 +876,7 @@
 
     function resetToRooftop(withGlitch) {
       if (ytReady && ytPlayer) ytPlayer.pauseVideo();
+      pauseAllSceneVideos();
       fallbackStartTime = null;
       if (withGlitch) triggerGlitchEnding();
       else enterRooftop();
@@ -810,12 +889,15 @@
         ytPlayer.seekTo(sec, true);
         ytPlayer.playVideo();
       }
+      pauseAllSceneVideos();
       if (sec < RUN_START_SEC) {
         currentState = STATE.WALKING;
         hasTriggeredBlink = false;
+        walkVideo.play().catch(() => {});
       } else {
         currentState = STATE.RUNNING;
         hasTriggeredBlink = false;
+        runVideo.play().catch(() => {});
       }
     }
 
@@ -831,9 +913,8 @@
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
-    function drawCoverImage(imgObj, W, H, offsetYRatio = 0.5, scale = 1.0, dx = 0, dy = 0) {
-      const img = imgObj.img;
-      const imgRatio = img.width / img.height;
+    function drawCoverMedia(mediaEl, mediaW, mediaH, W, H, offsetYRatio = 0.5, scale = 1.0, dx = 0, dy = 0) {
+      const imgRatio = mediaW / mediaH;
       const canvasRatio = W / H;
       let drawW, drawH, x, y;
       if (imgRatio > canvasRatio) {
@@ -847,18 +928,8 @@
         x = (W - drawW) / 2 + dx;
         y = (H - drawH) * offsetYRatio + dy;
       }
-      ctx.drawImage(img, x, y, drawW, drawH);
+      ctx.drawImage(mediaEl, x, y, drawW, drawH);
     }
-
-    const passingGroups = Array.from({ length: 10 }, (_, i) => {
-      const groupPatterns = [1, 2, 1, 3, 2, 4];
-      return {
-        z: (i + 1) / 10,
-        side: i % 2 === 0 ? -1 : 1,
-        count: groupPatterns[i % groupPatterns.length],
-        phase: Math.random() * Math.PI * 2
-      };
-    });
 
     const stars = Array.from({ length: 110 }, () => ({
       x: Math.random(),
@@ -873,121 +944,55 @@
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, W, H);
       if (rooftopAsset.loaded) {
-        drawCoverImage(rooftopAsset, W, H, 0.72, 1.0);
+        drawCoverMedia(rooftopAsset.img, rooftopAsset.img.width, rooftopAsset.img.height, W, H, 0.72, 1.0);
       }
     }
 
-    function drawHalftoneSilhouette(x, groundY, h, phase) {
-      const w = h * 0.31;
-      const step = Math.sin(phase) * (w * 0.32);
-
-      ctx.save();
-      ctx.fillStyle = '#050505';
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = Math.max(1.2, h * 0.018);
-
-      const headR = h * 0.082;
-      const headY = groundY - h + headR;
-      ctx.beginPath();
-      ctx.arc(x, headY, headR, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      const shoulderY = headY + headR * 1.08;
-      const hipY = groundY - h * 0.42;
-      ctx.beginPath();
-      ctx.moveTo(x - w * 0.44, shoulderY + h * 0.04);
-      ctx.quadraticCurveTo(x, shoulderY - h * 0.02, x + w * 0.44, shoulderY + h * 0.04);
-      ctx.lineTo(x + w * 0.5, hipY);
-      ctx.lineTo(x - w * 0.5, hipY);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(x - w * 0.32, hipY);
-      ctx.lineTo(x - w * 0.25 + step, groundY);
-      ctx.lineTo(x - w * 0.05 + step, groundY);
-      ctx.lineTo(x - w * 0.05, hipY);
-
-      ctx.moveTo(x + w * 0.05, hipY);
-      ctx.lineTo(x + w * 0.05 - step, groundY);
-      ctx.lineTo(x + w * 0.25 - step, groundY);
-      ctx.lineTo(x + w * 0.32, hipY);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    function drawStreetScene(W, H, t, isRunning) {
-      const speed = isRunning ? 0.018 : 0.0045;
-      const bobY = Math.sin(t * (isRunning ? 0.35 : 0.13)) * (isRunning ? 14 : 4);
-      const shakeX = isRunning ? (Math.random() - 0.5) * 8 : 0;
-
-      const cycle = (t * (isRunning ? 0.012 : 0.003)) % 1;
-      const zoom = 1.04 + cycle * (isRunning ? 0.18 : 0.08);
-
-      ctx.save();
+    // Walking Scene (0:00 - 1:54): Loops 走路.mov seamlessly
+    function drawWalkingScene(W, H) {
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, W, H);
 
-      if (streetAsset.loaded) {
-        drawCoverImage(streetAsset, W, H, 0.52, zoom, shakeX, bobY);
+      if (walkVideo.readyState >= 2 && walkVideo.videoWidth > 0) {
+        ensureVideoPlaying(walkVideo, true);
+        drawCoverMedia(walkVideo, walkVideo.videoWidth, walkVideo.videoHeight, W, H, 0.5, 1.01);
       }
-
-      const vanishX = W * 0.56;
-      const horizonY = H * 0.56;
-
-      passingGroups.forEach(grp => {
-        grp.z -= speed;
-        if (grp.z <= 0.12) {
-          grp.z = 1.0;
-          grp.side = Math.random() > 0.5 ? 1 : -1;
-        }
-      });
-
-      const sorted = [...passingGroups].sort((a, b) => b.z - a.z);
-      sorted.forEach(grp => {
-        const scale = 0.22 / grp.z;
-        const groundY = horizonY + (H * 0.18 * scale) + bobY;
-        const baseX = vanishX + grp.side * (W * 0.16 * scale) + shakeX;
-        const personH = H * 0.26 * scale;
-
-        for (let p = 0; p < grp.count; p++) {
-          const ox = grp.side * (p * personH * 0.36);
-          const oy = (p % 2) * (personH * 0.06);
-          drawHalftoneSilhouette(
-            baseX + ox,
-            groundY + oy,
-            personH * (0.95 + (p % 2) * 0.06),
-            t * (isRunning ? 0.24 : 0.14) + grp.phase + p * 1.5
-          );
-        }
-      });
-
-      if (isRunning) {
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-        ctx.lineWidth = 1.5;
-        for (let i = 0; i < 18; i++) {
-          const ang = (i / 18) * Math.PI * 2;
-          ctx.beginPath();
-          ctx.moveTo(vanishX + Math.cos(ang) * (W * 0.25), horizonY + Math.sin(ang) * (H * 0.22));
-          ctx.lineTo(vanishX + Math.cos(ang) * (W * 0.65), horizonY + Math.sin(ang) * (H * 0.55));
-          ctx.stroke();
-        }
-      }
-
-      ctx.restore();
     }
 
+    // Running Scene (1:55 - 2:39): Loops 衝刺.mov seamlessly
+    function drawRunningScene(W, H) {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, W, H);
+
+      if (runVideo.readyState >= 2 && runVideo.videoWidth > 0) {
+        ensureVideoPlaying(runVideo, true);
+        drawCoverMedia(runVideo, runVideo.videoWidth, runVideo.videoHeight, W, H, 0.5, 1.01);
+      } else if (walkVideo.readyState >= 2 && walkVideo.videoWidth > 0) {
+        walkVideo.playbackRate = 2.0;
+        ensureVideoPlaying(walkVideo, true);
+        drawCoverMedia(walkVideo, walkVideo.videoWidth, walkVideo.videoHeight, W, H, 0.5, 1.03);
+      }
+    }
+
+    // Blinking Scene (2:40): Plays 眨眼.mov once
+    function drawBlinkingScene(W, H) {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, W, H);
+
+      if (blinkVideo.readyState >= 2 && blinkVideo.videoWidth > 0) {
+        ensureVideoPlaying(blinkVideo, true);
+        drawCoverMedia(blinkVideo, blinkVideo.videoWidth, blinkVideo.videoHeight, W, H, 0.5, 1.01);
+      }
+    }
+
+    // Floating Sky Scene (After 眨眼.mov): Uses 漂浮.mov if uploaded later, or clean monochrome sky fallback
     function drawFloatingSkyScene(W, H, t) {
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, W, H);
 
-      if (skyAsset.loaded) {
-        const driftY = Math.sin(t * 0.025) * 10;
-        drawCoverImage(skyAsset, W, H, 0.5, 1.05, 0, driftY);
+      if (floatVideoReady && floatVideo.videoWidth > 0) {
+        ensureVideoPlaying(floatVideo, true);
+        drawCoverMedia(floatVideo, floatVideo.videoWidth, floatVideo.videoHeight, W, H, 0.5, 1.01);
         return;
       }
 
@@ -1090,7 +1095,7 @@
       const W = window.innerWidth;
       const H = window.innerHeight;
 
-      if (currentState === STATE.WALKING || currentState === STATE.RUNNING || currentState === STATE.FLOATING) {
+      if (currentState === STATE.WALKING || currentState === STATE.RUNNING || currentState === STATE.BLINKING || currentState === STATE.FLOATING) {
         const ytSec = (ytReady && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') ? ytPlayer.getCurrentTime() : 0;
         const fallbackSec = fallbackStartTime ? ((Date.now() - fallbackStartTime) / 1000 + fallbackSeekOffset) : 0;
         const rawSec = ytSec > 0.1 ? ytSec : fallbackSec;
@@ -1107,22 +1112,29 @@
           }
         }
 
+        // Transition at 1:55 from 走路.mov to 衝刺.mov
         if (rawSec >= RUN_START_SEC && rawSec < BLINK_START_SEC && currentState === STATE.WALKING) {
           currentState = STATE.RUNNING;
+          walkVideo.pause();
+          runVideo.currentTime = 0;
+          runVideo.play().catch(() => {});
         }
 
+        // Transition at 2:40 to 眨眼.mov
         if (rawSec >= BLINK_START_SEC && !hasTriggeredBlink) {
           hasTriggeredBlink = true;
-          playDoubleBlinkTransition();
+          playBlinkTransition();
         }
       }
 
       if (currentState === STATE.ROOFTOP || currentState === STATE.PLAYER || currentState === STATE.START) {
         drawRooftopScene(W, H);
       } else if (currentState === STATE.WALKING) {
-        drawStreetScene(W, H, frame, false);
+        drawWalkingScene(W, H);
       } else if (currentState === STATE.RUNNING) {
-        drawStreetScene(W, H, frame, true);
+        drawRunningScene(W, H);
+      } else if (currentState === STATE.BLINKING) {
+        drawBlinkingScene(W, H);
       } else if (currentState === STATE.FLOATING) {
         drawFloatingSkyScene(W, H, frame);
       } else if (currentState === STATE.GLITCH) {
@@ -1136,4 +1148,3 @@
   </script>
 </body>
 </html>
-
