@@ -24,12 +24,12 @@
       overflow: hidden;
     }
 
-    #dither-canvas {
+    /* 主畫布：原汁原味高清呈現插畫與動態層 */
+    #scene-canvas {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
-      image-rendering: pixelated;
       z-index: 1;
     }
 
@@ -110,36 +110,39 @@
       50% { opacity: 0.15; }
     }
 
-    /* Rooftop CD Player Hotspot */
+    /* Rooftop CD Player Hotspot (Aligned to Walkman on left leg in rooftop.jpg) */
     #rooftop-hotspot {
       position: fixed;
-      left: 35%;
-      top: 78%;
-      width: 165px;
-      height: 145px;
+      left: 42%;
+      top: 84%;
+      width: 150px;
+      height: 130px;
       transform: translate(-50%, -50%);
-      border: 1.5px dashed rgba(255, 255, 255, 0.75);
+      border: 2px dashed #000;
+      outline: 1.5px solid #fff;
       border-radius: 50%;
       display: none;
       align-items: flex-end;
       justify-content: center;
-      padding-bottom: 8px;
+      padding-bottom: 6px;
       animation: ringPulse 2.2s infinite;
       z-index: 15;
+      background: rgba(255, 255, 255, 0.12);
     }
 
     #rooftop-hotspot span {
       white-space: nowrap;
       font-family: 'Silkscreen', monospace;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       background: #000;
+      color: #fff;
       padding: 3px 8px;
       border: 1px solid #fff;
     }
 
     @keyframes ringPulse {
-      0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.65; }
-      50% { transform: translate(-50%, -50%) scale(1.05); opacity: 1; }
+      0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.75; }
+      50% { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
     }
 
     /* Screen 2: CD Player Drag & Drop */
@@ -263,13 +266,13 @@
     /* Synced English Lyrics Box */
     #lyric-box {
       position: fixed;
-      bottom: 10%;
+      bottom: 9%;
       left: 50%;
       transform: translateX(-50%);
       z-index: 16;
       text-align: center;
       width: 92%;
-      max-width: 740px;
+      max-width: 760px;
       pointer-events: none;
       display: none;
     }
@@ -282,7 +285,7 @@
       font-size: clamp(0.95rem, 2.4vw, 1.2rem);
       letter-spacing: 0.8px;
       color: #fff;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.9);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.95);
     }
 
     .top-bar {
@@ -383,7 +386,7 @@
 </head>
 <body>
 
-  <canvas id="dither-canvas"></canvas>
+  <canvas id="scene-canvas"></canvas>
 
   <div id="eyelid-top" class="eyelid"></div>
   <div id="eyelid-bottom" class="eyelid"></div>
@@ -449,7 +452,7 @@
     </div>
   </div>
 
-  <!-- Top Right YouTube Audio Player + Lyric Sync Offset Controls -->
+  <!-- Top Right YouTube Audio Player + Lyric Sync Controls -->
   <div id="yt-wrapper">
     <div id="yt-player-box"><div id="yt-player"></div></div>
     <div id="yt-tap-hint">TAP VIDEO ABOVE TO UNMUTE</div>
@@ -489,14 +492,13 @@
     let ytReady = false;
     let audioCtx = null;
     let windGain = null;
-    let lyricOffset = 0; // Allows +/- 1s fine tuning if needed
+    let lyricOffset = 0;
 
     const VIDEO_ID = 'f1V0cQFyC7E';
     const RUN_START_SEC = 115;   // 1:55
     const BLINK_START_SEC = 160; // 2:40
     let hasTriggeredBlink = false;
 
-    // ACTUAL LYRICS FOR "ROAR - I Can't Handle Change" (Synced to f1V0cQFyC7E)
     const lyricsTimeline = [
       { time: 0,   en: "( ♪ I Can't Handle Change — Intro )" },
       { time: 13,  en: "( I can't help but repeat myself )" },
@@ -521,8 +523,7 @@
       lyricOffset += delta;
     }
 
-    // Load real photos if uploaded (rooftop.jpg, street.jpg, sky.jpg)
-    function loadOptionalImage(src) {
+    function loadAsset(src) {
       const img = new Image();
       const obj = { img, loaded: false };
       img.onload = () => { obj.loaded = true; };
@@ -530,9 +531,9 @@
       return obj;
     }
 
-    const rooftopAsset = loadOptionalImage('rooftop.jpg');
-    const streetAsset  = loadOptionalImage('street.jpg');
-    const skyAsset     = loadOptionalImage('sky.jpg');
+    const rooftopAsset = loadAsset('rooftop.jpg');
+    const streetAsset  = loadAsset('street.jpg');
+    const skyAsset     = loadAsset('sky.jpg');
 
     function onYouTubeIframeAPIReady() {
       ytPlayer = new YT.Player('yt-player', {
@@ -603,11 +604,11 @@
 
       const lowpass = audioCtx.createBiquadFilter();
       lowpass.type = 'lowpass';
-      lowpass.frequency.value = 500;
+      lowpass.frequency.value = 480;
 
       const softGain = audioCtx.createGain();
-      softGain.gain.setValueAtTime(0.035, audioCtx.currentTime);
-      softGain.gain.exponentialRampToValueAtTime(0.004, audioCtx.currentTime + duration);
+      softGain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+      softGain.gain.exponentialRampToValueAtTime(0.003, audioCtx.currentTime + duration);
 
       noise.connect(lowpass);
       lowpass.connect(softGain);
@@ -801,254 +802,177 @@
     }
 
     // ==========================================
-    // Fine 1-Bit Dotted Dithering Engine
+    // High-Resolution Canvas Engine (Preserves Crisp Line-Art + Halftone)
     // ==========================================
-    const canvas = document.getElementById('dither-canvas');
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const canvas = document.getElementById('scene-canvas');
+    const ctx = canvas.getContext('2d');
 
-    const RENDER_W = 540;
-    const RENDER_H = 360;
-    canvas.width = RENDER_W;
-    canvas.height = RENDER_H;
-
-    const bayerMatrix = [
-      [ 0,  8,  2, 10],
-      [12,  4, 14,  6],
-      [ 3, 11,  1,  9],
-      [15,  7, 13,  5]
-    ];
-
-    function applyCleanDither(contrast = 1.25, blackCutoff = 28) {
-      const imgData = ctx.getImageData(0, 0, RENDER_W, RENDER_H);
-      const data = imgData.data;
-      for (let y = 0; y < RENDER_H; y++) {
-        for (let x = 0; x < RENDER_W; x++) {
-          const idx = (y * RENDER_W + x) * 4;
-          let lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
-          lum = ((lum - 128) * contrast) + 128;
-          lum = Math.min(255, Math.max(0, lum));
-
-          if (lum < blackCutoff) {
-            data[idx] = data[idx + 1] = data[idx + 2] = 0;
-          } else {
-            const threshold = (bayerMatrix[y % 4][x % 4] / 16) * 255;
-            const val = lum > threshold ? 255 : 0;
-            data[idx] = data[idx + 1] = data[idx + 2] = val;
-          }
-        }
-      }
-      ctx.putImageData(imgData, 0, 0);
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
 
-    function drawCoverImage(imgObj, offsetYRatio = 0.5, scaleBoost = 1.0, offsetX = 0, offsetY = 0) {
+    function drawCoverImage(imgObj, W, H, offsetYRatio = 0.5, scale = 1.0, dx = 0, dy = 0) {
       const img = imgObj.img;
       const imgRatio = img.width / img.height;
-      const canvasRatio = RENDER_W / RENDER_H;
+      const canvasRatio = W / H;
       let drawW, drawH, x, y;
       if (imgRatio > canvasRatio) {
-        drawH = RENDER_H * scaleBoost;
+        drawH = H * scale;
         drawW = drawH * imgRatio;
-        x = (RENDER_W - drawW) / 2 + offsetX;
-        y = (RENDER_H - drawH) * offsetYRatio + offsetY;
+        x = (W - drawW) / 2 + dx;
+        y = (H - drawH) * offsetYRatio + dy;
       } else {
-        drawW = RENDER_W * scaleBoost;
+        drawW = W * scale;
         drawH = drawW / imgRatio;
-        x = (RENDER_W - drawW) / 2 + offsetX;
-        y = (RENDER_H - drawH) * offsetYRatio + offsetY;
+        x = (W - drawW) / 2 + dx;
+        y = (H - drawH) * offsetYRatio + dy;
       }
       ctx.drawImage(img, x, y, drawW, drawH);
     }
 
-    // Street Entities (Varied Shops & Realistic Silhouette Groups)
-    const shopVariants = ['convenience', 'cafe', 'vending', 'apartment'];
-    const streetEntities = Array.from({ length: 20 }, (_, i) => {
-      const isPerson = i % 2 === 1;
-      const groupSizes = [1, 2, 1, 3, 2, 4];
+    // Passing Silhouette Groups matching the exact art style of street.jpg
+    const passingGroups = Array.from({ length: 10 }, (_, i) => {
+      const groupPatterns = [1, 2, 1, 3, 2, 4];
       return {
-        z: (i + 1) / 20,
+        z: (i + 1) / 10,
         side: i % 2 === 0 ? -1 : 1,
-        type: isPerson ? 'person_group' : 'building',
-        shopKind: shopVariants[i % shopVariants.length],
-        groupCount: groupSizes[i % groupSizes.length],
-        stridePhase: Math.random() * Math.PI * 2
+        count: groupPatterns[i % groupPatterns.length],
+        phase: Math.random() * Math.PI * 2
       };
     });
 
-    const stars = Array.from({ length: 85 }, () => ({
-      x: Math.random() * RENDER_W,
-      y: Math.random() * RENDER_H,
-      size: Math.random() > 0.8 ? 2 : 1,
-      speed: 0.15 + Math.random() * 0.35
+    const stars = Array.from({ length: 110 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() > 0.78 ? 2 : 1.1,
+      speed: 0.0004 + Math.random() * 0.0009
     }));
 
     let frame = 0;
 
-    function drawRooftopDitherScene() {
+    // 1. Rooftop Scene (Crisp illustration rendering)
+    function drawRooftopScene(W, H) {
       ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, RENDER_W, RENDER_H);
+      ctx.fillRect(0, 0, W, H);
       if (rooftopAsset.loaded) {
-        drawCoverImage(rooftopAsset, 0.65);
+        drawCoverImage(rooftopAsset, W, H, 0.72, 1.0);
+      } else {
+        ctx.fillStyle = '#fff';
+        ctx.font = '14px monospace';
+        ctx.fillText('Upload rooftop.jpg & street.jpg to GitHub', 30, H / 2);
       }
     }
 
-    function drawRealisticPersonSilhouette(x, groundY, h, phase) {
-      const w = h * 0.32;
-      const step = Math.sin(phase) * (w * 0.35);
+    // Draw Manga/Halftone Style Black Silhouette with Crisp White Rim Outline (matches street.jpg)
+    function drawHalftoneSilhouette(x, groundY, h, phase) {
+      const w = h * 0.31;
+      const step = Math.sin(phase) * (w * 0.32);
 
       ctx.save();
       ctx.fillStyle = '#050505';
-      ctx.strokeStyle = '#d8d8d8';
-      ctx.lineWidth = Math.max(0.9, h * 0.02);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(1.2, h * 0.018);
 
       // Head
-      const headR = h * 0.085;
+      const headR = h * 0.082;
       const headY = groundY - h + headR;
       ctx.beginPath();
       ctx.arc(x, headY, headR, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
+      ctx.fill();
+      ctx.stroke();
 
-      // Coat / Torso
-      const shoulderY = headY + headR * 1.1;
+      // Jacket / Coat
+      const shoulderY = headY + headR * 1.08;
       const hipY = groundY - h * 0.42;
       ctx.beginPath();
-      ctx.moveTo(x - w * 0.42, shoulderY + h * 0.04);
-      ctx.quadraticCurveTo(x, shoulderY - h * 0.02, x + w * 0.42, shoulderY + h * 0.04);
-      ctx.lineTo(x + w * 0.48, hipY);
-      ctx.lineTo(x - w * 0.48, hipY);
+      ctx.moveTo(x - w * 0.44, shoulderY + h * 0.04);
+      ctx.quadraticCurveTo(x, shoulderY - h * 0.02, x + w * 0.44, shoulderY + h * 0.04);
+      ctx.lineTo(x + w * 0.5, hipY);
+      ctx.lineTo(x - w * 0.5, hipY);
       ctx.closePath();
-      ctx.fill(); ctx.stroke();
+      ctx.fill();
+      ctx.stroke();
 
       // Striding Legs
       ctx.beginPath();
       ctx.moveTo(x - w * 0.32, hipY);
       ctx.lineTo(x - w * 0.25 + step, groundY);
-      ctx.lineTo(x - w * 0.06 + step, groundY);
+      ctx.lineTo(x - w * 0.05 + step, groundY);
       ctx.lineTo(x - w * 0.05, hipY);
 
       ctx.moveTo(x + w * 0.05, hipY);
-      ctx.lineTo(x + w * 0.06 - step, groundY);
+      ctx.lineTo(x + w * 0.05 - step, groundY);
       ctx.lineTo(x + w * 0.25 - step, groundY);
       ctx.lineTo(x + w * 0.32, hipY);
-      ctx.fill(); ctx.stroke();
+      ctx.fill();
+      ctx.stroke();
 
       ctx.restore();
     }
 
-    function drawVariedBuilding(bx, groundY, w, h, kind) {
-      const by = groundY - h;
-      ctx.fillStyle = '#060606';
-      ctx.strokeStyle = '#888';
-      ctx.lineWidth = 1;
-      ctx.fillRect(bx, by, w, h);
-      ctx.strokeRect(bx, by, w, h);
+    // 2. Street Walking & 1:55 Running Scene (Using street.jpg + dynamic movement & passing crowds)
+    function drawStreetScene(W, H, t, isRunning) {
+      const speed = isRunning ? 0.018 : 0.0045;
+      const bobY = Math.sin(t * (isRunning ? 0.35 : 0.13)) * (isRunning ? 14 : 4);
+      const shakeX = isRunning ? (Math.random() - 0.5) * 8 : 0;
 
-      if (kind === 'convenience') {
-        ctx.fillStyle = '#e5e5e5';
-        ctx.fillRect(bx + w * 0.08, by + h * 0.12, w * 0.84, h * 0.13);
-        ctx.fillStyle = '#666';
-        ctx.fillRect(bx + w * 0.1, by + h * 0.34, w * 0.8, h * 0.56);
-      } else if (kind === 'cafe') {
-        ctx.fillStyle = '#3a3a3a';
-        ctx.fillRect(bx + w * 0.06, by + h * 0.28, w * 0.88, h * 0.1);
-        ctx.fillStyle = '#b5b5b5';
-        ctx.fillRect(bx + w * 0.16, by + h * 0.44, w * 0.35, h * 0.35);
-      } else if (kind === 'vending') {
-        const vmW = w * 0.38;
-        const vmH = h * 0.46;
-        ctx.fillStyle = '#ccc';
-        ctx.fillRect(bx + w * 0.12, groundY - vmH, vmW, vmH * 0.62);
-        ctx.fillStyle = '#aaa';
-        ctx.fillRect(bx + w * 0.54, groundY - vmH, vmW, vmH * 0.62);
-      } else {
-        ctx.fillStyle = '#888';
-        ctx.fillRect(bx + w * 0.18, by + h * 0.18, w * 0.22, h * 0.18);
-        ctx.fillStyle = '#aaa';
-        ctx.fillRect(bx + w * 0.58, by + h * 0.48, w * 0.22, h * 0.18);
-      }
-    }
-
-    function drawStreetScene(t, isRunning) {
-      const speed = isRunning ? 0.022 : 0.006;
-      const bobY = Math.sin(t * (isRunning ? 0.34 : 0.13)) * (isRunning ? 10 : 3);
-      const shakeX = isRunning ? (Math.random() - 0.5) * 5 : 0;
+      // Forward looping zoom cycle on street.jpg to simulate continuous forward walking/running
+      const cycle = (t * (isRunning ? 0.012 : 0.003)) % 1;
+      const zoom = 1.04 + cycle * (isRunning ? 0.18 : 0.08);
 
       ctx.save();
-      ctx.translate(shakeX, bobY);
-
       ctx.fillStyle = '#000';
-      ctx.fillRect(-15, -15, RENDER_W + 30, RENDER_H + 30);
+      ctx.fillRect(0, 0, W, H);
 
-      const horizonY = RENDER_H * 0.46;
-      const vanishX = RENDER_W * 0.5;
-
-      // If user uploaded street.jpg, use it as the realistic perspective background with breathing zoom
       if (streetAsset.loaded) {
-        const pulseZoom = 1.06 + Math.sin(t * (isRunning ? 0.18 : 0.04)) * 0.04;
-        drawCoverImage(streetAsset, 0.5, pulseZoom, shakeX, bobY);
-      } else {
-        // Clean minimalist road perspective
-        ctx.strokeStyle = '#999';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(vanishX - 24, horizonY); ctx.lineTo(-60, RENDER_H + 15);
-        ctx.moveTo(vanishX + 24, horizonY); ctx.lineTo(RENDER_W + 60, RENDER_H + 15);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#666';
-        ctx.setLineDash([12, 16]);
-        ctx.lineDashOffset = -t * (isRunning ? 10 : 2.5);
-        ctx.beginPath();
-        ctx.moveTo(vanishX, horizonY);
-        ctx.lineTo(vanishX, RENDER_H + 15);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        drawCoverImage(streetAsset, W, H, 0.52, zoom, shakeX, bobY);
       }
 
-      // Update passing people & shops on left & right
-      streetEntities.forEach(obj => {
-        obj.z -= speed;
-        if (obj.z <= 0.04) {
-          obj.z = 1.0;
-          obj.side = Math.random() > 0.5 ? 1 : -1;
+      // Perspective vanishing point aligned to the road center of street.jpg
+      const vanishX = W * 0.56;
+      const horizonY = H * 0.56;
+
+      passingGroups.forEach(grp => {
+        grp.z -= speed;
+        if (grp.z <= 0.12) {
+          grp.z = 1.0;
+          grp.side = Math.random() > 0.5 ? 1 : -1;
         }
       });
 
-      const sorted = [...streetEntities].sort((a, b) => b.z - a.z);
-      sorted.forEach(obj => {
-        const scale = 1 / obj.z;
-        const groundY = horizonY + (24 * scale);
+      const sorted = [...passingGroups].sort((a, b) => b.z - a.z);
+      sorted.forEach(grp => {
+        const scale = 0.22 / grp.z;
+        const groundY = horizonY + (H * 0.18 * scale) + bobY;
+        const baseX = vanishX + grp.side * (W * 0.16 * scale) + shakeX;
+        const personH = H * 0.26 * scale;
 
-        if (obj.type === 'building' && !streetAsset.loaded) {
-          const w = 54 * scale;
-          const h = 76 * scale;
-          const edgeX = vanishX + obj.side * (42 * scale);
-          const bx = obj.side > 0 ? edgeX : edgeX - w;
-          drawVariedBuilding(bx, groundY, w, h, obj.shopKind);
-        } else if (obj.type === 'person_group') {
-          const baseH = 44 * scale;
-          const baseX = vanishX + obj.side * (34 * scale);
-          for (let p = 0; p < obj.groupCount; p++) {
-            const offsetX = obj.side * (p * 11 * scale);
-            const offsetY = (p % 2) * (4 * scale);
-            const personH = baseH * (0.94 + (p % 3) * 0.05);
-            drawRealisticPersonSilhouette(
-              baseX + offsetX,
-              groundY + offsetY,
-              personH,
-              t * 0.15 + obj.stridePhase + p * 1.4
-            );
-          }
+        for (let p = 0; p < grp.count; p++) {
+          const ox = grp.side * (p * personH * 0.36);
+          const oy = (p % 2) * (personH * 0.06);
+          drawHalftoneSilhouette(
+            baseX + ox,
+            groundY + oy,
+            personH * (0.95 + (p % 2) * 0.06),
+            t * (isRunning ? 0.24 : 0.14) + grp.phase + p * 1.5
+          );
         }
       });
 
+      // Manga speed lines when running at 1:55
       if (isRunning) {
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 1;
-        for (let i = 0; i < 12; i++) {
-          const ang = (i / 12) * Math.PI * 2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < 18; i++) {
+          const ang = (i / 18) * Math.PI * 2;
           ctx.beginPath();
-          ctx.moveTo(vanishX + Math.cos(ang) * 115, horizonY + Math.sin(ang) * 80);
-          ctx.lineTo(vanishX + Math.cos(ang) * 260, horizonY + Math.sin(ang) * 180);
+          ctx.moveTo(vanishX + Math.cos(ang) * (W * 0.25), horizonY + Math.sin(ang) * (H * 0.22));
+          ctx.lineTo(vanishX + Math.cos(ang) * (W * 0.65), horizonY + Math.sin(ang) * (H * 0.55));
           ctx.stroke();
         }
       }
@@ -1056,108 +980,121 @@
       ctx.restore();
     }
 
-    function drawFloatingStarScene(t) {
+    // 3. Third-Person Floating Under Stars (2:40 - End, matching crisp black/white illustration aesthetic)
+    function drawFloatingSkyScene(W, H, t) {
       ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, RENDER_W, RENDER_H);
+      ctx.fillRect(0, 0, W, H);
 
       if (skyAsset.loaded) {
-        const driftY = Math.sin(t * 0.025) * 8;
-        drawCoverImage(skyAsset, 0.5, 1.06, 0, driftY);
+        const driftY = Math.sin(t * 0.025) * 10;
+        drawCoverImage(skyAsset, W, H, 0.5, 1.05, 0, driftY);
         return;
       }
 
+      // Crisp stars & halftone crescent moon
       ctx.fillStyle = '#fff';
       stars.forEach(s => {
         s.y -= s.speed;
-        if (s.y < 0) s.y = RENDER_H;
-        ctx.fillRect(s.x, s.y, s.size, s.size);
+        if (s.y < 0) s.y = 1;
+        ctx.beginPath();
+        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+        ctx.fill();
       });
 
-      const moonX = RENDER_W * 0.78;
-      const moonY = RENDER_H * 0.22;
+      const moonX = W * 0.78;
+      const moonY = H * 0.22;
       ctx.fillStyle = '#fff';
       ctx.beginPath();
-      ctx.arc(moonX, moonY, 22, 0, Math.PI * 2);
+      ctx.arc(moonX, moonY, 34, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#000';
       ctx.beginPath();
-      ctx.arc(moonX - 8, moonY - 5, 19, 0, Math.PI * 2);
+      ctx.arc(moonX - 12, moonY - 7, 30, 0, Math.PI * 2);
       ctx.fill();
 
-      const floatY = RENDER_H * 0.54 + Math.sin(t * 0.028) * 14;
-      const floatAngle = Math.sin(t * 0.018) * 0.12 - 0.22;
+      // Detailed Proportioned Floating Silhouette
+      const floatY = H * 0.52 + Math.sin(t * 0.026) * 16;
+      const floatAngle = Math.sin(t * 0.018) * 0.1 - 0.2;
+      const sc = Math.min(W, H) / 420;
 
       ctx.save();
-      ctx.translate(RENDER_W * 0.46, floatY);
+      ctx.translate(W * 0.46, floatY);
       ctx.rotate(floatAngle);
+      ctx.scale(sc, sc);
 
       ctx.fillStyle = '#050505';
       ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 2;
 
+      // Head & flowing hair
       ctx.beginPath();
-      ctx.arc(-36, -6, 11, 0, Math.PI * 2);
+      ctx.arc(-42, -8, 14, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
 
       ctx.beginPath();
-      ctx.moveTo(-44, -12);
-      ctx.quadraticCurveTo(-56, -18, -62, -10);
-      ctx.moveTo(-45, -4);
-      ctx.quadraticCurveTo(-58, -6, -64, 2);
+      ctx.moveTo(-52, -16);
+      ctx.quadraticCurveTo(-68, -24, -76, -12);
+      ctx.moveTo(-54, -5);
+      ctx.quadraticCurveTo(-70, -8, -78, 4);
       ctx.stroke();
 
+      // Torso / Oversized Jacket
       ctx.beginPath();
-      ctx.moveTo(-24, -12);
-      ctx.quadraticCurveTo(-4, -15, 18, -9);
-      ctx.lineTo(18, 9);
-      ctx.quadraticCurveTo(-4, 13, -24, 10);
+      ctx.moveTo(-28, -15);
+      ctx.quadraticCurveTo(-4, -19, 22, -11);
+      ctx.lineTo(22, 11);
+      ctx.quadraticCurveTo(-4, 16, -28, 12);
       ctx.closePath();
       ctx.fill(); ctx.stroke();
 
+      // Arms
       ctx.beginPath();
-      ctx.moveTo(-16, -11);
-      ctx.quadraticCurveTo(-24, -26, -34, -34);
-      ctx.lineTo(-29, -37);
-      ctx.quadraticCurveTo(-18, -28, -10, -11);
+      ctx.moveTo(-18, -13);
+      ctx.quadraticCurveTo(-28, -32, -40, -42);
+      ctx.lineTo(-33, -46);
+      ctx.quadraticCurveTo(-20, -34, -11, -13);
       ctx.fill(); ctx.stroke();
 
       ctx.beginPath();
-      ctx.moveTo(-12, 9);
-      ctx.quadraticCurveTo(-18, 24, -26, 33);
-      ctx.lineTo(-21, 36);
-      ctx.quadraticCurveTo(-12, 26, -6, 9);
+      ctx.moveTo(-14, 11);
+      ctx.quadraticCurveTo(-22, 30, -32, 42);
+      ctx.lineTo(-25, 46);
+      ctx.quadraticCurveTo(-14, 32, -7, 11);
+      ctx.fill(); ctx.stroke();
+
+      // Legs
+      ctx.beginPath();
+      ctx.moveTo(22, -10);
+      ctx.quadraticCurveTo(46, -18, 68, -12);
+      ctx.lineTo(66, -4);
+      ctx.quadraticCurveTo(46, -9, 22, -1);
       ctx.fill(); ctx.stroke();
 
       ctx.beginPath();
-      ctx.moveTo(18, -8);
-      ctx.quadraticCurveTo(38, -14, 56, -10);
-      ctx.lineTo(55, -4);
-      ctx.quadraticCurveTo(38, -7, 18, -1);
-      ctx.fill(); ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(18, 1);
-      ctx.quadraticCurveTo(36, 8, 52, 18);
-      ctx.lineTo(48, 23);
-      ctx.quadraticCurveTo(33, 13, 18, 8);
+      ctx.moveTo(22, 1);
+      ctx.quadraticCurveTo(44, 10, 64, 22);
+      ctx.lineTo(59, 29);
+      ctx.quadraticCurveTo(40, 16, 22, 10);
       ctx.fill(); ctx.stroke();
 
       ctx.restore();
     }
 
-    function drawGlitchScene() {
+    function drawGlitchScene(W, H) {
       ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, RENDER_W, RENDER_H);
-      for (let i = 0; i < 140; i++) {
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 160; i++) {
         ctx.fillStyle = Math.random() > 0.45 ? '#fff' : '#000';
-        const w = Math.random() * 55 + 6;
-        const h = Math.random() * 6 + 2;
-        ctx.fillRect(Math.random() * RENDER_W, Math.random() * RENDER_H, w, h);
+        const w = Math.random() * 90 + 8;
+        const h = Math.random() * 8 + 2;
+        ctx.fillRect(Math.random() * W, Math.random() * H, w, h);
       }
     }
 
     function renderLoop() {
       frame++;
+      const W = window.innerWidth;
+      const H = window.innerHeight;
 
       if (ytReady && ytPlayer && (currentState === STATE.WALKING || currentState === STATE.RUNNING || currentState === STATE.FLOATING)) {
         const rawSec = ytPlayer.getCurrentTime() || 0;
@@ -1166,7 +1103,6 @@
         const secs = String(Math.floor(rawSec % 60)).padStart(2, '0');
         document.getElementById('time-display').textContent = `${mins}:${secs} / 03:18`;
 
-        // Sync Roar Lyrics immediately
         for (let i = lyricsTimeline.length - 1; i >= 0; i--) {
           if (curSec >= lyricsTimeline[i].time) {
             document.getElementById('lyric-en').textContent = lyricsTimeline[i].en;
@@ -1185,19 +1121,15 @@
       }
 
       if (currentState === STATE.ROOFTOP || currentState === STATE.PLAYER || currentState === STATE.START) {
-        drawRooftopDitherScene();
-        applyCleanDither(1.3, 30);
+        drawRooftopScene(W, H);
       } else if (currentState === STATE.WALKING) {
-        drawStreetScene(frame, false);
-        applyCleanDither(1.15, 22);
+        drawStreetScene(W, H, frame, false);
       } else if (currentState === STATE.RUNNING) {
-        drawStreetScene(frame, true);
-        applyCleanDither(1.15, 22);
+        drawStreetScene(W, H, frame, true);
       } else if (currentState === STATE.FLOATING) {
-        drawFloatingStarScene(frame);
-        applyCleanDither(1.15, 22);
+        drawFloatingSkyScene(W, H, frame);
       } else if (currentState === STATE.GLITCH) {
-        drawGlitchScene();
+        drawGlitchScene(W, H);
       }
 
       requestAnimationFrame(renderLoop);
