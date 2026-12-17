@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DiscOver — I Can't Handle Change</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Noto+Serif+TC:wght@400;600&display=swap');
 
     * {
       box-sizing: border-box;
@@ -267,29 +267,43 @@
       justify-content: space-between;
     }
 
-    /* Synced English Lyrics Box */
+    /* Synced Bilingual Lyrics Box */
     #lyric-box {
       position: fixed;
-      bottom: 9%;
+      bottom: 8.5%;
       left: 50%;
       transform: translateX(-50%);
       z-index: 16;
       text-align: center;
       width: 92%;
-      max-width: 760px;
+      max-width: 780px;
       pointer-events: none;
       display: none;
     }
 
-    #lyric-en {
-      display: inline-block;
-      background: #000;
+    .lyric-card {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.88);
       border: 1.5px solid #fff;
-      padding: 8px 18px;
-      font-size: clamp(0.95rem, 2.4vw, 1.2rem);
-      letter-spacing: 0.8px;
+      padding: 10px 22px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.95);
+    }
+
+    #lyric-en {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(0.88rem, 2.2vw, 1.08rem);
+      letter-spacing: 0.6px;
       color: #fff;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.95);
+    }
+
+    #lyric-zh {
+      font-family: 'Noto Serif TC', serif;
+      font-size: clamp(0.9rem, 2.3vw, 1.12rem);
+      letter-spacing: 2px;
+      color: #e6e6e6;
     }
 
     .top-bar {
@@ -397,7 +411,7 @@
   <video id="walk-video" class="hidden-video" src="走路.mov" loop muted playsinline preload="auto"></video>
   <video id="run-video" class="hidden-video" src="衝刺.mov" loop muted playsinline preload="auto"></video>
   <video id="blink-video" class="hidden-video" src="眨眼.mov" muted playsinline preload="auto"></video>
-  <video id="float-video" class="hidden-video" src="漂浮.mov" loop muted playsinline preload="auto"></video>
+  <video id="float-video" class="hidden-video" src="漂浮.MP4" loop muted playsinline preload="auto"></video>
 
   <canvas id="scene-canvas"></canvas>
 
@@ -453,9 +467,12 @@
     <button class="pixel-btn interactive" onclick="closeInfoModal()">[ EJECT DISC ]</button>
   </div>
 
-  <!-- Synced English Lyrics -->
+  <!-- Synced Bilingual Lyrics -->
   <div id="lyric-box">
-    <div id="lyric-en">( ♪ I Can't Handle Change — Intro )</div>
+    <div class="lyric-card">
+      <div id="lyric-en">( ♪ I Can't Handle Change — Intro )</div>
+      <div id="lyric-zh"></div>
+    </div>
   </div>
 
   <!-- Playing UI -->
@@ -511,24 +528,33 @@
     let fallbackSeekOffset = 0;
 
     const VIDEO_ID = 'f1V0cQFyC7E';
-    const RUN_START_SEC = 115;   // 1:55
-    const BLINK_START_SEC = 160; // 2:40
+    const RUN_START_SEC = 115;   // 01:55
+    const BLINK_START_SEC = 160; // 02:40
     let hasTriggeredBlink = false;
 
-    // 歌詞時間軸（之後可直接在這裡修改或補上你的英文歌詞）
+    // 精準對齊你提供的時間軸 + 文藝中文翻譯
     const lyricsTimeline = [
-      { time: 0,   en: "( ♪ I Can't Handle Change — Intro )" },
-      { time: 11,  en: "( Intro Verse — Line 1 )" },
-      { time: 18,  en: "( Intro Verse — Line 2 )" },
-      { time: 25,  en: "( Intro Verse — Line 3 )" },
-      { time: 33,  en: "( Intro Verse — Line 4 )" },
-      { time: 45,  en: "( Chorus — Line 1 )" },
-      { time: 60,  en: "( Chorus — Line 2 )" },
-      { time: 75,  en: "( Verse 2 — Line 1 )" },
-      { time: 95,  en: "( Verse 2 — Line 2 )" },
-      { time: 115, en: "( 1:55 — Peak / Running )" },
-      { time: 138, en: "( Outro / Burn Out )" },
-      { time: 160, en: "( 2:40 — Floating Above the Night... )" }
+      { time: 0,   en: "( ♪ I Can't Handle Change — Intro )", zh: "" },
+      { time: 31,  en: "Hangin' out where I don't belong is nothin' new to me", zh: "逗留於不屬於我的地方，於我早已不是什麼新鮮事" },
+      { time: 40,  en: "I get tired and I get sick", zh: "我倦了，也覺得反胃" },
+      { time: 43,  en: "And then I lose the strength to leave", zh: "而後卻連轉身離去的力氣也一併散盡" },
+      { time: 47,  en: "I can't handle change", zh: "我始終無法承受改變" },
+      { time: 54,  en: "Nothin' I do is ever good", zh: "我所做的一切，從來都不算好" },
+      { time: 58,  en: "Nothin' I do is ever good enough", zh: "無論怎麼做，都遠遠不夠好" },
+      { time: 62,  en: "Nothin' I do is ever good", zh: "我所做的一切，從來都不算好" },
+      { time: 70,  en: "Nothin' I do is ever good", zh: "我所做的一切，從來都不算好" },
+      { time: 74,  en: "Nothin' I do is ever good enough", zh: "無論怎麼做，都遠遠不夠好" },
+      { time: 77,  en: "Nothin' I do is ever good", zh: "我所做的一切，從來都不算好" },
+      { time: 85,  en: "Leave me alone, leave me alone", zh: "留我獨自一人吧，別來打擾我" },
+      { time: 95,  en: "(I wanna go home now)", zh: "（我現在，好想回家）" },
+      { time: 99,  en: "Leave me alone, leave me alone", zh: "留我獨自一人吧，別來打擾我" },
+      { time: 109, en: "(I wanna go home now)", zh: "（我現在，好想回家）" },
+      { time: 114, en: "", zh: "" },
+      { time: 115, en: "I can't help but repeat myself", zh: "我忍不住一再重複著那句話" },
+      { time: 120, en: "\"I know it's not your fault\"", zh: "「我知道，這不是你的錯」" },
+      { time: 124, en: "Still lately, I begin to shake", zh: "可近來，我卻開始控制不住地顫抖" },
+      { time: 135, en: "For no reason at all", zh: "毫無來由地" },
+      { time: 158, en: "", zh: "" }
     ];
 
     function adjustSync(delta) {
@@ -545,7 +571,7 @@
 
     const rooftopAsset = loadAsset('rooftop.jpg.PNG');
 
-    // Video elements matched to 走路.mov, 衝刺.mov, 眨眼.mov
+    // Video elements matched to 走路.mov, 衝刺.mov, 眨眼.mov, 漂浮.MP4
     const walkVideo  = document.getElementById('walk-video');
     const runVideo   = document.getElementById('run-video');
     const blinkVideo = document.getElementById('blink-video');
@@ -561,7 +587,7 @@
     blinkVideo.addEventListener('loadeddata', () => { blinkVideoReady = true; });
     floatVideo.addEventListener('loadeddata', () => { floatVideoReady = true; });
 
-    // Backup manual loop for 走路.mov, 衝刺.mov, 漂浮.mov
+    // Backup manual loop for 走路.mov, 衝刺.mov, 漂浮.MP4
     [walkVideo, runVideo, floatVideo].forEach(vid => {
       vid.addEventListener('ended', () => {
         vid.currentTime = 0;
@@ -569,7 +595,7 @@
       });
     });
 
-    // When 眨眼.mov finishes playing once, transition seamlessly into FLOATING
+    // When 眨眼.mov finishes playing once, transition seamlessly into 漂浮.MP4
     blinkVideo.addEventListener('ended', () => {
       if (currentState === STATE.BLINKING) {
         enterFloatingState();
@@ -780,8 +806,8 @@
       walkVideo.currentTime = 0;
       walkVideo.play().catch(() => {});
 
-      // Pre-warm 衝刺.mov & 眨眼.mov so transitions on iPad are instant
-      [runVideo, blinkVideo].forEach(v => {
+      // Pre-warm 衝刺.mov, 眨眼.mov & 漂浮.MP4 so transitions on iPad are instant
+      [runVideo, blinkVideo, floatVideo].forEach(v => {
         v.currentTime = 0;
         v.play().then(() => v.pause()).catch(() => {});
       });
@@ -803,10 +829,31 @@
         document.getElementById('playing-ui').style.display = 'flex';
         document.getElementById('demo-controls').style.display = 'flex';
         document.getElementById('lyric-box').style.display = 'block';
-        document.getElementById('lyric-en').textContent = lyricsTimeline[0].en;
+        updateLyricDisplay(0);
 
         curtain.style.opacity = '0';
       }, 850);
+    }
+
+    function updateLyricDisplay(curSec) {
+      const box = document.getElementById('lyric-box');
+      const enEl = document.getElementById('lyric-en');
+      const zhEl = document.getElementById('lyric-zh');
+
+      for (let i = lyricsTimeline.length - 1; i >= 0; i--) {
+        if (curSec >= lyricsTimeline[i].time) {
+          const item = lyricsTimeline[i];
+          if (!item.en && !item.zh) {
+            box.style.display = 'none';
+          } else {
+            box.style.display = 'block';
+            enEl.textContent = item.en;
+            zhEl.textContent = item.zh;
+            zhEl.style.display = item.zh ? 'block' : 'none';
+          }
+          break;
+        }
+      }
     }
 
     function closeInfoModal() {
@@ -817,10 +864,8 @@
     function enterFloatingState() {
       currentState = STATE.FLOATING;
       pauseAllSceneVideos();
-      if (floatVideoReady) {
-        floatVideo.currentTime = 0;
-        floatVideo.play().catch(() => {});
-      }
+      floatVideo.currentTime = 0;
+      floatVideo.play().catch(() => {});
     }
 
     function playBlinkTransition() {
@@ -931,13 +976,6 @@
       ctx.drawImage(mediaEl, x, y, drawW, drawH);
     }
 
-    const stars = Array.from({ length: 110 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: Math.random() > 0.78 ? 2 : 1.1,
-      speed: 0.0004 + Math.random() * 0.0009
-    }));
-
     let frame = 0;
 
     function drawRooftopScene(W, H) {
@@ -959,7 +997,7 @@
       }
     }
 
-    // Running Scene (1:55 - 2:29): Loops 衝刺.mov seamlessly
+    // Running Scene (1:55 - 2:39): Loops 衝刺.mov seamlessly
     function drawRunningScene(W, H) {
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, W, H);
@@ -974,7 +1012,7 @@
       }
     }
 
-    // Blinking Scene (2:30): Plays 眨眼.mov once
+    // Blinking Scene (2:40): Plays 眨眼.mov once
     function drawBlinkingScene(W, H) {
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, W, H);
@@ -985,98 +1023,15 @@
       }
     }
 
-    // Floating Sky Scene (After 眨眼.mov): Uses 漂浮.mov if uploaded later, or clean monochrome sky fallback
-    function drawFloatingSkyScene(W, H, t) {
+    // Floating Sky Scene (After 眨眼.mov): Loops 漂浮.MP4 seamlessly
+    function drawFloatingSkyScene(W, H) {
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, W, H);
 
-      if (floatVideoReady && floatVideo.videoWidth > 0) {
+      if (floatVideo.readyState >= 2 && floatVideo.videoWidth > 0) {
         ensureVideoPlaying(floatVideo, true);
         drawCoverMedia(floatVideo, floatVideo.videoWidth, floatVideo.videoHeight, W, H, 0.5, 1.01);
-        return;
       }
-
-      ctx.fillStyle = '#fff';
-      stars.forEach(s => {
-        s.y -= s.speed;
-        if (s.y < 0) s.y = 1;
-        ctx.beginPath();
-        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      const moonX = W * 0.78;
-      const moonY = H * 0.22;
-      ctx.fillStyle = '#fff';
-      ctx.beginPath();
-      ctx.arc(moonX, moonY, 34, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#000';
-      ctx.beginPath();
-      ctx.arc(moonX - 12, moonY - 7, 30, 0, Math.PI * 2);
-      ctx.fill();
-
-      const floatY = H * 0.52 + Math.sin(t * 0.026) * 16;
-      const floatAngle = Math.sin(t * 0.018) * 0.1 - 0.2;
-      const sc = Math.min(W, H) / 420;
-
-      ctx.save();
-      ctx.translate(W * 0.46, floatY);
-      ctx.rotate(floatAngle);
-      ctx.scale(sc, sc);
-
-      ctx.fillStyle = '#050505';
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 2;
-
-      ctx.beginPath();
-      ctx.arc(-42, -8, 14, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(-52, -16);
-      ctx.quadraticCurveTo(-68, -24, -76, -12);
-      ctx.moveTo(-54, -5);
-      ctx.quadraticCurveTo(-70, -8, -78, 4);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(-28, -15);
-      ctx.quadraticCurveTo(-4, -19, 22, -11);
-      ctx.lineTo(22, 11);
-      ctx.quadraticCurveTo(-4, 16, -28, 12);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(-18, -13);
-      ctx.quadraticCurveTo(-28, -32, -40, -42);
-      ctx.lineTo(-33, -46);
-      ctx.quadraticCurveTo(-20, -34, -11, -13);
-      ctx.fill(); ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(-14, 11);
-      ctx.quadraticCurveTo(-22, 30, -32, 42);
-      ctx.lineTo(-25, 46);
-      ctx.quadraticCurveTo(-14, 32, -7, 11);
-      ctx.fill(); ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(22, -10);
-      ctx.quadraticCurveTo(46, -18, 68, -12);
-      ctx.lineTo(66, -4);
-      ctx.quadraticCurveTo(46, -9, 22, -1);
-      ctx.fill(); ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(22, 1);
-      ctx.quadraticCurveTo(44, 10, 64, 22);
-      ctx.lineTo(59, 29);
-      ctx.quadraticCurveTo(40, 16, 22, 10);
-      ctx.fill(); ctx.stroke();
-
-      ctx.restore();
     }
 
     function drawGlitchScene(W, H) {
@@ -1105,12 +1060,7 @@
         const secs = String(Math.floor(rawSec % 60)).padStart(2, '0');
         document.getElementById('time-display').textContent = `${mins}:${secs} / 03:18`;
 
-        for (let i = lyricsTimeline.length - 1; i >= 0; i--) {
-          if (curSec >= lyricsTimeline[i].time) {
-            document.getElementById('lyric-en').textContent = lyricsTimeline[i].en;
-            break;
-          }
-        }
+        updateLyricDisplay(curSec);
 
         // Transition at 1:55 from 走路.mov to 衝刺.mov
         if (rawSec >= RUN_START_SEC && rawSec < BLINK_START_SEC && currentState === STATE.WALKING) {
@@ -1136,7 +1086,7 @@
       } else if (currentState === STATE.BLINKING) {
         drawBlinkingScene(W, H);
       } else if (currentState === STATE.FLOATING) {
-        drawFloatingSkyScene(W, H, frame);
+        drawFloatingSkyScene(W, H);
       } else if (currentState === STATE.GLITCH) {
         drawGlitchScene(W, H);
       }
