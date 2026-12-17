@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DiscOver — I Can't Handle Change</title>
+  <link rel="preload" as="image" href="rooftop.jpg.PNG" />
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Noto+Serif+TC:wght@400;600&display=swap');
 
@@ -32,7 +33,6 @@
       z-index: 1;
     }
 
-    /* Hidden video sources rendered onto canvas */
     .hidden-video {
       display: none;
     }
@@ -53,7 +53,9 @@
       cursor: pointer;
     }
 
-    /* Screen 0: Start Screen */
+    /* ========================================
+       Screen 0: Start Screen with Realistic CD
+       ======================================== */
     #screen-start {
       position: fixed;
       inset: 0;
@@ -63,40 +65,66 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 36px;
+      gap: 38px;
       cursor: pointer;
     }
 
     .title-logo {
       font-family: 'Silkscreen', monospace;
       font-size: clamp(2.8rem, 8vw, 4.8rem);
-      letter-spacing: 4px;
+      letter-spacing: 3px;
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
     }
 
-    .vinyl-o {
+    /* Metallic Spinning CD Logo */
+    .cd-logo-o {
       display: inline-block;
-      width: 1.05em;
-      height: 1.05em;
+      width: 1.08em;
+      height: 1.08em;
       border-radius: 50%;
-      border: 4px solid #fff;
       position: relative;
-      animation: spin 4.5s linear infinite;
-      box-shadow: inset 0 0 0 6px #000, inset 0 0 0 8px #fff, inset 0 0 0 14px #000;
+      background:
+        conic-gradient(
+          from 0deg,
+          #e8e8e8 0deg,
+          #7a7a7a 35deg,
+          #ffffff 70deg,
+          #b8c7d9 105deg,
+          #5c5c5c 145deg,
+          #ffffff 185deg,
+          #d8c8d8 220deg,
+          #6e6e6e 260deg,
+          #ffffff 305deg,
+          #e8e8e8 360deg
+        );
+      border: 2px solid #fff;
+      box-shadow:
+        0 0 18px rgba(255, 255, 255, 0.35),
+        inset 0 0 0 2px rgba(0, 0, 0, 0.45);
+      animation: spin 4.2s linear infinite;
     }
 
-    .vinyl-o::after {
+    /* Inner plastic hub ring */
+    .cd-logo-o::before {
       content: '';
       position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 22%;
-      height: 22%;
-      background: #fff;
+      inset: 28%;
       border-radius: 50%;
-      transform: translate(-50%, -50%);
+      background: rgba(200, 200, 200, 0.55);
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Center clear spindle hole */
+    .cd-logo-o::after {
+      content: '';
+      position: absolute;
+      inset: 39%;
+      border-radius: 50%;
+      background: #000;
+      border: 1.5px solid #e0e0e0;
     }
 
     @keyframes spin {
@@ -105,58 +133,64 @@
 
     .blink-text {
       font-family: 'Silkscreen', monospace;
-      font-size: 1rem;
+      font-size: 0.95rem;
       letter-spacing: 2px;
       animation: blink 1.4s steps(2, start) infinite;
     }
 
     @keyframes blink {
-      50% { opacity: 0.15; }
+      50% { opacity: 0.18; }
     }
 
-    /* Rooftop CD Player Hotspot */
+    /* ========================================
+       Rooftop CD Player Hotspot (精准對準插畫中的 CD)
+       ======================================== */
     #rooftop-hotspot {
       position: fixed;
-      left: 42%;
-      top: 84%;
-      width: 150px;
-      height: 130px;
+      left: 38.5%;
+      top: 86.5%;
+      width: 112px;
+      height: 112px;
       transform: translate(-50%, -50%);
-      border: 2px dashed #000;
-      outline: 1.5px solid #fff;
+      border: 2px solid #fff;
       border-radius: 50%;
       display: none;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
-      padding-bottom: 6px;
-      animation: ringPulse 2.2s infinite;
+      animation: ringPulse 2s ease-in-out infinite;
       z-index: 15;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.45);
     }
 
     #rooftop-hotspot span {
+      position: absolute;
+      top: -30px;
       white-space: nowrap;
       font-family: 'Silkscreen', monospace;
-      font-size: 0.68rem;
+      font-size: 0.65rem;
       background: #000;
       color: #fff;
       padding: 3px 8px;
       border: 1px solid #fff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
     }
 
     @keyframes ringPulse {
-      0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.75; }
+      0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.78; }
       50% { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
     }
 
-    /* Screen 2: CD Player Drag & Drop */
+    /* ========================================
+       Screen 2: Retro Portable CD Player & Discs
+       ======================================== */
     #screen-player {
       position: fixed;
       inset: 0;
       z-index: 20;
-      background: rgba(0, 0, 0, 0.94);
+      background: rgba(0, 0, 0, 0.95);
       display: none;
-      grid-template-columns: 1.2fr 0.8fr;
+      grid-template-columns: 1.25fr 0.75fr;
       padding: 24px;
       gap: 20px;
     }
@@ -167,107 +201,226 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      border: 2px solid #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
       padding: 20px;
+      background: radial-gradient(circle at center, #141414 0%, #000 75%);
     }
 
-    .walkman-lid {
-      width: 190px;
-      height: 110px;
-      border: 2px solid #fff;
-      border-bottom: none;
-      border-radius: 95px 95px 0 0;
-      background: repeating-linear-gradient(45deg, #000, #000 4px, #fff 4px, #fff 5px);
-      opacity: 0.8;
-      transform-origin: bottom center;
-      transition: transform 0.6s ease;
-    }
-
-    .walkman-lid.closed {
-      transform: scaleY(0.15);
-    }
-
-    .walkman-body {
-      width: 220px;
-      height: 220px;
-      border: 2px solid #fff;
-      border-radius: 30px;
+    /* Retro Discman Body */
+    .walkman-shell {
+      width: min(310px, 70vw);
+      height: min(310px, 70vw);
+      border-radius: 50%;
+      background: linear-gradient(145deg, #2d2d2d, #0d0d0d);
+      border: 2.5px solid #d4d4d4;
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.9),
+        inset 0 2px 6px rgba(255, 255, 255, 0.28),
+        inset 0 -8px 18px rgba(0, 0, 0, 0.85);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       position: relative;
-      background: #000;
+    }
+
+    /* Lid / Top Window */
+    #walkman-lid {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+      transition: all 0.5s ease;
+    }
+
+    #walkman-lid.closed {
+      border-style: solid;
+      border-color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.35);
     }
 
     #cd-dropzone {
-      width: 165px;
-      height: 165px;
-      border: 2px dashed #fff;
+      width: 68%;
+      height: 68%;
+      border: 2px dashed rgba(255, 255, 255, 0.65);
       border-radius: 50%;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       font-family: 'Silkscreen', monospace;
       font-size: 0.72rem;
+      line-height: 1.5;
+      color: #ddd;
+      background: #050505;
+      position: relative;
       transition: all 0.25s ease;
+    }
+
+    /* Spindle center pin */
+    #cd-dropzone::after {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #555, #111);
+      border: 1.5px solid #bbb;
+      z-index: -1;
     }
 
     #cd-dropzone.magnet-active {
       border-style: solid;
-      box-shadow: 0 0 24px #fff;
-      transform: scale(1.06);
+      border-color: #fff;
+      box-shadow: 0 0 28px rgba(255, 255, 255, 0.75);
+      transform: scale(1.05);
+      color: #fff;
     }
 
+    /* Bottom hardware buttons bar */
+    .walkman-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      padding: 6px 14px;
+      border: 1.5px solid #666;
+      border-radius: 20px;
+      background: #0f0f0f;
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.6rem;
+      color: #aaa;
+      letter-spacing: 1px;
+    }
+
+    /* Right CD Rack */
     .player-right {
-      border: 2px solid #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: flex-start;
       overflow-y: auto;
-      padding: 18px 8px;
-      gap: 24px;
+      padding: 18px 10px;
+      gap: 22px;
+      background: #070707;
+    }
+
+    .cd-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
     }
 
     .cd-item {
-      width: 138px;
-      height: 138px;
+      width: 126px;
+      height: 126px;
       border-radius: 50%;
+      background:
+        conic-gradient(
+          from 20deg,
+          #e6e6e6 0deg,
+          #666666 40deg,
+          #ffffff 75deg,
+          #b8c6d8 115deg,
+          #4d4d4d 160deg,
+          #f5f5f5 200deg,
+          #d2c0d2 245deg,
+          #5e5e5e 285deg,
+          #ffffff 330deg,
+          #e6e6e6 360deg
+        );
       border: 2px solid #fff;
-      background: radial-gradient(circle, #000 18%, #fff 19%, #fff 22%, #000 23%, #000 68%, #fff 69%);
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.85),
+        inset 0 0 0 2px rgba(0, 0, 0, 0.5);
       display: flex;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      font-family: 'Silkscreen', monospace;
-      font-size: 0.66rem;
-      padding: 14px;
+      position: relative;
       cursor: grab;
       touch-action: none;
-      position: relative;
       flex-shrink: 0;
     }
 
-    .cd-item span {
-      background: #000;
-      padding: 4px 6px;
-      border: 1px solid #fff;
-      line-height: 1.25;
+    /* Plastic inner ring */
+    .cd-item::before {
+      content: '';
+      position: absolute;
+      inset: 28%;
+      border-radius: 50%;
+      background: rgba(18, 18, 18, 0.86);
+      border: 1.5px solid #fff;
     }
 
-    #info-modal {
-      position: fixed;
-      inset: 14%;
-      z-index: 40;
+    /* Center clear spindle hole */
+    .cd-item::after {
+      content: '';
+      position: absolute;
+      inset: 42%;
+      border-radius: 50%;
       background: #000;
+      border: 1.5px solid #e0e0e0;
+      z-index: 2;
+    }
+
+    .cd-item-label {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.58rem;
+      line-height: 1.25;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.78);
+      padding: 2px 6px;
+      border-radius: 3px;
+      pointer-events: none;
+    }
+
+    .cd-caption {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.65rem;
+      color: #bbb;
+      text-align: center;
+      letter-spacing: 0.8px;
+    }
+
+    /* Modals for Concept & Info */
+    .disc-modal {
+      position: fixed;
+      inset: 12% 10%;
+      z-index: 40;
+      background: rgba(5, 5, 5, 0.96);
       border: 2px solid #fff;
+      box-shadow: 0 0 36px rgba(255, 255, 255, 0.18);
       padding: 28px;
       display: none;
       flex-direction: column;
       justify-content: space-between;
+      overflow-y: auto;
     }
 
-    /* Synced Bilingual Lyrics Box */
+    .disc-modal h2 {
+      font-family: 'Silkscreen', monospace;
+      font-size: 1.05rem;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #444;
+      padding-bottom: 10px;
+    }
+
+    .disc-modal p {
+      line-height: 1.9;
+      font-size: 0.92rem;
+      color: #efefef;
+    }
+
+    /* ========================================
+       Synced Bilingual Lyrics (No Black Box, Soft Edge Glow)
+       ======================================== */
     #lyric-box {
       position: fixed;
       bottom: 8.5%;
@@ -276,7 +429,7 @@
       z-index: 16;
       text-align: center;
       width: 92%;
-      max-width: 780px;
+      max-width: 820px;
       pointer-events: none;
       display: none;
     }
@@ -286,24 +439,63 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      background: rgba(0, 0, 0, 0.88);
-      border: 1.5px solid #fff;
-      padding: 10px 22px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.95);
     }
 
     #lyric-en {
       font-family: 'Space Mono', monospace;
-      font-size: clamp(0.88rem, 2.2vw, 1.08rem);
-      letter-spacing: 0.6px;
+      font-size: clamp(0.95rem, 2.4vw, 1.18rem);
+      letter-spacing: 0.8px;
       color: #fff;
+      text-shadow:
+        0 0 6px rgba(255, 255, 255, 0.95),
+        0 0 14px rgba(255, 255, 255, 0.65),
+        0 2px 10px rgba(0, 0, 0, 0.95);
     }
 
     #lyric-zh {
       font-family: 'Noto Serif TC', serif;
-      font-size: clamp(0.9rem, 2.3vw, 1.12rem);
-      letter-spacing: 2px;
-      color: #e6e6e6;
+      font-size: clamp(0.92rem, 2.3vw, 1.14rem);
+      letter-spacing: 2.2px;
+      color: #f5f5f5;
+      text-shadow:
+        0 0 6px rgba(255, 255, 255, 0.9),
+        0 0 16px rgba(255, 255, 255, 0.55),
+        0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+
+    /* Big Center Start Playback Prompt Button */
+    #start-play-btn {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 26;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.82);
+      border: 2px solid #fff;
+      padding: 16px 26px;
+      color: #fff;
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.9rem;
+      letter-spacing: 1.5px;
+      box-shadow: 0 0 28px rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      animation: pulseBtn 1.8s ease-in-out infinite;
+    }
+
+    #start-play-btn small {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      color: #ccc;
+      letter-spacing: 0.5px;
+    }
+
+    @keyframes pulseBtn {
+      0%, 100% { transform: translate(-50%, -50%) scale(0.97); }
+      50% { transform: translate(-50%, -50%) scale(1.03); }
     }
 
     .top-bar {
@@ -314,7 +506,7 @@
     }
 
     .pixel-btn {
-      background: #000;
+      background: rgba(0, 0, 0, 0.85);
       color: #fff;
       border: 1.5px solid #fff;
       padding: 6px 12px;
@@ -356,7 +548,7 @@
       top: 18px;
       right: 18px;
       z-index: 22;
-      background: #000;
+      background: rgba(0, 0, 0, 0.88);
       border: 1.5px solid #fff;
       padding: 6px;
       display: flex;
@@ -379,18 +571,6 @@
       overflow: hidden;
       border: 1px solid #fff;
       filter: grayscale(100%) contrast(180%);
-    }
-
-    #yt-tap-hint {
-      font-family: 'Silkscreen', monospace;
-      font-size: 0.65rem;
-      color: #000;
-      background: #fff;
-      padding: 4px 8px;
-      width: 100%;
-      text-align: center;
-      display: block;
-      animation: blink 1.2s steps(2, start) infinite;
     }
 
     #demo-controls {
@@ -422,55 +602,99 @@
   <!-- Screen 0: Start -->
   <div id="screen-start">
     <div class="title-logo">
-      <span>Disc</span><span class="vinyl-o"></span><span>ver</span>
+      <span>Disc</span><span class="cd-logo-o"></span><span>ver</span>
     </div>
     <div class="blink-text">Tap screen to start</div>
   </div>
 
-  <!-- Rooftop Hotspot -->
+  <!-- Rooftop Hotspot (positioned on the CD player in your rooftop illustration) -->
   <div id="rooftop-hotspot" class="interactive">
     <span>[ TAP CD PLAYER ]</span>
   </div>
 
-  <!-- Screen 2: Walkman Drag & Drop -->
+  <!-- Screen 2: Portable CD Player Drag & Drop -->
   <div id="screen-player">
     <button class="pixel-btn interactive" style="position:absolute; top:16px; left:16px; z-index:22;" onclick="backToRooftop()">[ HOME ]</button>
     <div class="player-left">
-      <div class="walkman-lid" id="walkman-lid"></div>
-      <div class="walkman-body">
-        <div id="cd-dropzone">DRAG CD<br>HERE</div>
+      <div class="walkman-shell">
+        <div id="walkman-lid"></div>
+        <div id="cd-dropzone">DRAG<br>DISC<br>HERE</div>
       </div>
-      <div style="margin-top:14px; font-family:'Silkscreen',monospace; font-size:0.72rem; opacity:0.8;">PORTABLE CD PLAYER</div>
+      <div class="walkman-controls">
+        <span>◀◀</span>
+        <span>■</span>
+        <span>▶</span>
+        <span>▶▶</span>
+        <span>HOLD</span>
+      </div>
+      <div style="margin-top:10px; font-family:'Silkscreen',monospace; font-size:0.65rem; color:#888;">PORTABLE CD PLAYER // D-EJ100</div>
     </div>
+
     <div class="player-right" id="cd-rack">
-      <div style="font-family:'Silkscreen',monospace; font-size:0.72rem;">SELECT DISC</div>
-      <div class="cd-item" data-cd="roar" id="cd-roar">
-        <span>ROAR<br>I Can't Handle<br>Change</span>
+      <div style="font-family:'Silkscreen',monospace; font-size:0.7rem; color:#ccc;">SELECT A DISC</div>
+
+      <!-- Disc 1: Music -->
+      <div class="cd-slot">
+        <div class="cd-item" data-cd="roar" id="cd-roar">
+          <div class="cd-item-label">TRACK 01<br>ROAR</div>
+        </div>
+        <div class="cd-caption">I Can't Handle Change</div>
       </div>
-      <div class="cd-item" data-cd="info" id="cd-info">
-        <span>INFO.DISC<br>[ ABOUT ]</span>
+
+      <!-- Disc 2: Creative Concept -->
+      <div class="cd-slot">
+        <div class="cd-item" data-cd="concept" id="cd-concept">
+          <div class="cd-item-label">CONCEPT<br>NOTE</div>
+        </div>
+        <div class="cd-caption">Creative Concept</div>
+      </div>
+
+      <!-- Disc 3: Author Info -->
+      <div class="cd-slot">
+        <div class="cd-item" data-cd="info" id="cd-info">
+          <div class="cd-item-label">AUTHOR<br>INFO</div>
+        </div>
+        <div class="cd-caption">About Kelly</div>
       </div>
     </div>
   </div>
 
-  <!-- Info Modal -->
-  <div id="info-modal">
+  <!-- Modal 1: Creative Concept -->
+  <div id="concept-modal" class="disc-modal">
     <div>
-      <h2 style="margin-bottom:16px; font-family:'Silkscreen',monospace;">// DISC_INFO.TXT</h2>
-      <p style="line-height:1.85; font-size:0.88rem;">
-        PROJECT: DiscOver<br>
-        TRACK: Roar - I Can't Handle Change<br><br>
-        "Every melody and lyric paints a quiet nocturnal scene in my mind."<br>
-        From sitting on a rooftop edge with a portable CD player, walking through quiet midnight streets, running when the emotion peaks at 1:55, to drifting weightlessly under the stars at 2:40.
+      <h2>// CONCEPT.TXT — WHY I MADE THIS</h2>
+      <p>
+        Every time I listen to <em>"I Can't Handle Change,"</em> a vivid scene unfolds in my mind — pulling me right into it, as if I were starring in my own late-night music video.<br><br>
+        This track has quietly carried me through so many tough moments. Through this small interactive space, I hope to share that exact feeling with you.
       </p>
     </div>
-    <button class="pixel-btn interactive" onclick="closeInfoModal()">[ EJECT DISC ]</button>
+    <button class="pixel-btn interactive" style="margin-top:20px; align-self:flex-start;" onclick="closeModals()">[ EJECT DISC ]</button>
   </div>
 
-  <!-- Synced Bilingual Lyrics -->
+  <!-- Modal 2: Author Info -->
+  <div id="info-modal" class="disc-modal">
+    <div>
+      <h2>// AUTHOR_INFO.TXT</h2>
+      <p style="font-family:'Space Mono',monospace; line-height:2.1;">
+        NAME (EN) : Kelly<br>
+        NAME (ZH) : 黃海寧<br>
+        SCHOOL    : NCCU (National Chengchi University)<br>
+        INSTAGRAM : <a href="https://instagram.com/kk.k3lly" target="_blank" style="color:#fff; text-decoration:underline;">@kk.k3lly</a>
+      </p>
+    </div>
+    <button class="pixel-btn interactive" style="margin-top:20px; align-self:flex-start;" onclick="closeModals()">[ EJECT DISC ]</button>
+  </div>
+
+  <!-- Big Center Play Trigger Button -->
+  <button id="start-play-btn" class="interactive" onclick="startFromZeroPlay()">
+    ▶ TAP TO PLAY (0:00 WALK)
+    <small>Click here to start the song &amp; visuals together</small>
+  </button>
+
+  <!-- Synced Bilingual Lyrics (No Background Box, Glowing Edges) -->
   <div id="lyric-box">
     <div class="lyric-card">
-      <div id="lyric-en">( ♪ I Can't Handle Change — Intro )</div>
+      <div id="lyric-en"></div>
       <div id="lyric-zh"></div>
     </div>
   </div>
@@ -482,11 +706,10 @@
     </div>
   </div>
 
-  <!-- Top Right YouTube Audio Player + Clear Audio Prompt -->
+  <!-- Top Right YouTube Audio Player -->
   <div id="yt-wrapper">
     <div id="yt-player-box"><div id="yt-player"></div></div>
-    <div id="yt-tap-hint">▲ TAP PLAY FOR AUDIO</div>
-    <div style="font-family:'Silkscreen',monospace; font-size:0.65rem; text-align:right;">
+    <div style="font-family:'Silkscreen',monospace; font-size:0.62rem; text-align:right;">
       <div>ROAR - I Can't Handle Change</div>
       <div id="time-display">00:00 / 03:18</div>
     </div>
@@ -498,7 +721,7 @@
 
   <!-- Demo Controls -->
   <div id="demo-controls">
-    <button class="pixel-btn interactive" onclick="seekTo(0)">0:00 WALK</button>
+    <button class="pixel-btn interactive" onclick="startFromZeroPlay()">0:00 WALK</button>
     <button class="pixel-btn interactive" onclick="seekTo(113)">1:53 RUN</button>
     <button class="pixel-btn interactive" onclick="seekTo(158)">2:38 BLINK</button>
     <button class="pixel-btn interactive" onclick="triggerGlitchEnding()">GLITCH</button>
@@ -523,7 +746,8 @@
     let ytReady = false;
     let audioCtx = null;
     let windGain = null;
-    let lyricOffset = 0;
+    // 預設歌詞整體提前 2 秒
+    let lyricOffset = 2;
     let fallbackStartTime = null;
     let fallbackSeekOffset = 0;
 
@@ -532,7 +756,6 @@
     const BLINK_START_SEC = 160; // 02:40
     let hasTriggeredBlink = false;
 
-    // 精準對齊你提供的時間軸 + 文藝中文翻譯
     const lyricsTimeline = [
       { time: 0,   en: "( ♪ I Can't Handle Change — Intro )", zh: "" },
       { time: 31,  en: "Hangin' out where I don't belong is nothin' new to me", zh: "逗留於不屬於我的地方，於我早已不是什麼新鮮事" },
@@ -561,17 +784,18 @@
       lyricOffset += delta;
     }
 
-    function loadAsset(src) {
-      const img = new Image();
-      const obj = { img, loaded: false };
-      img.onload = () => { obj.loaded = true; };
-      img.src = src;
-      return obj;
-    }
+    // Immediate preload & decode for rooftop image so it renders instantaneously
+    const rooftopImg = new Image();
+    let rooftopLoaded = false;
+    rooftopImg.src = 'rooftop.jpg.PNG';
+    rooftopImg.onload = () => {
+      if (rooftopImg.decode) {
+        rooftopImg.decode().then(() => { rooftopLoaded = true; }).catch(() => { rooftopLoaded = true; });
+      } else {
+        rooftopLoaded = true;
+      }
+    };
 
-    const rooftopAsset = loadAsset('rooftop.jpg.PNG');
-
-    // Video elements matched to 走路.mov, 衝刺.mov, 眨眼.mov, 漂浮.MP4
     const walkVideo  = document.getElementById('walk-video');
     const runVideo   = document.getElementById('run-video');
     const blinkVideo = document.getElementById('blink-video');
@@ -587,7 +811,6 @@
     blinkVideo.addEventListener('loadeddata', () => { blinkVideoReady = true; });
     floatVideo.addEventListener('loadeddata', () => { floatVideoReady = true; });
 
-    // Backup manual loop for 走路.mov, 衝刺.mov, 漂浮.MP4
     [walkVideo, runVideo, floatVideo].forEach(vid => {
       vid.addEventListener('ended', () => {
         vid.currentTime = 0;
@@ -595,7 +818,6 @@
       });
     });
 
-    // When 眨眼.mov finishes playing once, transition seamlessly into 漂浮.MP4
     blinkVideo.addEventListener('ended', () => {
       if (currentState === STATE.BLINKING) {
         enterFloatingState();
@@ -604,9 +826,7 @@
 
     function ensureVideoPlaying(vid, isReady) {
       if (!isReady) return;
-      if (vid.paused) {
-        vid.play().catch(() => {});
-      }
+      if (vid.paused) vid.play().catch(() => {});
     }
 
     function pauseAllSceneVideos() {
@@ -631,7 +851,7 @@
           onReady: () => { ytReady = true; },
           onStateChange: (e) => {
             if (e.data === YT.PlayerState.PLAYING) {
-              document.getElementById('yt-tap-hint').style.display = 'none';
+              document.getElementById('start-play-btn').style.display = 'none';
             }
             if (e.data === YT.PlayerState.ENDED &&
                (currentState === STATE.WALKING || currentState === STATE.RUNNING || currentState === STATE.BLINKING || currentState === STATE.FLOATING)) {
@@ -650,9 +870,7 @@
       const bufferSize = 2 * audioCtx.sampleRate;
       const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const output = noiseBuffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        output[i] = Math.random() * 2 - 1;
-      }
+      for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
 
       const whiteNoise = audioCtx.createBufferSource();
       whiteNoise.buffer = noiseBuffer;
@@ -676,9 +894,7 @@
       const bufferSize = audioCtx.sampleRate * duration;
       const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1);
-      }
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
       const noise = audioCtx.createBufferSource();
       noise.buffer = buffer;
 
@@ -712,6 +928,7 @@
       document.getElementById('playing-ui').style.display = 'none';
       document.getElementById('demo-controls').style.display = 'none';
       document.getElementById('lyric-box').style.display = 'none';
+      document.getElementById('start-play-btn').style.display = 'none';
       document.getElementById('yt-wrapper').classList.remove('visible');
     }
 
@@ -723,6 +940,7 @@
       fallbackStartTime = null;
       currentState = STATE.PLAYER;
       document.getElementById('rooftop-hotspot').style.display = 'none';
+      document.getElementById('start-play-btn').style.display = 'none';
       document.getElementById('yt-wrapper').classList.remove('visible');
       document.getElementById('screen-player').style.display = 'grid';
       document.getElementById('walkman-lid').classList.remove('closed');
@@ -733,6 +951,7 @@
       enterRooftop();
     }
 
+    // Drag & Drop for all 3 Discs
     const dropzone = document.getElementById('cd-dropzone');
     document.querySelectorAll('.cd-item').forEach(cd => {
       let startX = 0, startY = 0, isDragging = false;
@@ -757,11 +976,8 @@
           (cdRect.left + cdRect.width / 2) - (dzRect.left + dzRect.width / 2),
           (cdRect.top + cdRect.height / 2) - (dzRect.top + dzRect.height / 2)
         );
-        if (dist < 110) {
-          dropzone.classList.add('magnet-active');
-        } else {
-          dropzone.classList.remove('magnet-active');
-        }
+        if (dist < 120) dropzone.classList.add('magnet-active');
+        else dropzone.classList.remove('magnet-active');
       });
 
       cd.addEventListener('pointerup', (e) => {
@@ -785,40 +1001,31 @@
     function handleCdInserted(cdType) {
       document.getElementById('walkman-lid').classList.add('closed');
 
-      if (cdType === 'info') {
+      if (cdType === 'concept') {
         setTimeout(() => {
-          document.getElementById('info-modal').style.display = 'flex';
-        }, 450);
+          document.getElementById('concept-modal').style.display = 'flex';
+        }, 380);
         return;
       }
 
-      document.getElementById('yt-wrapper').classList.add('visible');
-      document.getElementById('yt-tap-hint').style.display = 'block';
-
-      if (ytReady && ytPlayer) {
-        ytPlayer.unMute();
-        ytPlayer.setVolume(100);
-        ytPlayer.seekTo(0, true);
-        ytPlayer.playVideo();
+      if (cdType === 'info') {
+        setTimeout(() => {
+          document.getElementById('info-modal').style.display = 'flex';
+        }, 380);
+        return;
       }
 
-      // Unlock & start 走路.mov immediately inside user gesture
-      walkVideo.currentTime = 0;
-      walkVideo.play().catch(() => {});
+      // Disc 1: Music
+      document.getElementById('yt-wrapper').classList.add('visible');
 
-      // Pre-warm 衝刺.mov, 眨眼.mov & 漂浮.MP4 so transitions on iPad are instant
-      [runVideo, blinkVideo, floatVideo].forEach(v => {
+      // Pre-warm videos
+      [walkVideo, runVideo, blinkVideo, floatVideo].forEach(v => {
         v.currentTime = 0;
         v.play().then(() => v.pause()).catch(() => {});
       });
 
-      fallbackStartTime = Date.now();
-      fallbackSeekOffset = 0;
-
       const curtain = document.getElementById('fade-curtain');
-      setTimeout(() => {
-        curtain.style.opacity = '1';
-      }, 200);
+      setTimeout(() => { curtain.style.opacity = '1'; }, 180);
 
       setTimeout(() => {
         document.getElementById('screen-player').style.display = 'none';
@@ -828,11 +1035,23 @@
         hasTriggeredBlink = false;
         document.getElementById('playing-ui').style.display = 'flex';
         document.getElementById('demo-controls').style.display = 'flex';
+        document.getElementById('start-play-btn').style.display = 'flex';
         document.getElementById('lyric-box').style.display = 'block';
         updateLyricDisplay(0);
 
         curtain.style.opacity = '0';
-      }, 850);
+      }, 750);
+    }
+
+    function startFromZeroPlay() {
+      document.getElementById('start-play-btn').style.display = 'none';
+      seekTo(0);
+    }
+
+    function closeModals() {
+      document.getElementById('concept-modal').style.display = 'none';
+      document.getElementById('info-modal').style.display = 'none';
+      document.getElementById('walkman-lid').classList.remove('closed');
     }
 
     function updateLyricDisplay(curSec) {
@@ -856,11 +1075,6 @@
       }
     }
 
-    function closeInfoModal() {
-      document.getElementById('info-modal').style.display = 'none';
-      document.getElementById('walkman-lid').classList.remove('closed');
-    }
-
     function enterFloatingState() {
       currentState = STATE.FLOATING;
       pauseAllSceneVideos();
@@ -873,27 +1087,14 @@
       if (blinkVideoReady && blinkVideo.videoWidth > 0) {
         currentState = STATE.BLINKING;
         blinkVideo.currentTime = 0;
-        blinkVideo.play().catch(() => {
-          enterFloatingState();
-        });
+        blinkVideo.play().catch(() => { enterFloatingState(); });
       } else {
-        // Fallback CSS double-blink if 眨眼.mov hasn't finished loading
         const topLid = document.getElementById('eyelid-top');
         const botLid = document.getElementById('eyelid-bottom');
-
         topLid.style.height = '52%';
         botLid.style.height = '52%';
-
-        setTimeout(() => {
-          topLid.style.height = '18%';
-          botLid.style.height = '18%';
-        }, 380);
-
-        setTimeout(() => {
-          topLid.style.height = '52%';
-          botLid.style.height = '52%';
-        }, 850);
-
+        setTimeout(() => { topLid.style.height = '18%'; botLid.style.height = '18%'; }, 380);
+        setTimeout(() => { topLid.style.height = '52%'; botLid.style.height = '52%'; }, 850);
         setTimeout(() => {
           enterFloatingState();
           topLid.style.height = '0%';
@@ -912,11 +1113,10 @@
       document.getElementById('lyric-box').style.display = 'none';
       document.getElementById('playing-ui').style.display = 'none';
       document.getElementById('demo-controls').style.display = 'none';
+      document.getElementById('start-play-btn').style.display = 'none';
       document.getElementById('yt-wrapper').classList.remove('visible');
 
-      setTimeout(() => {
-        enterRooftop();
-      }, 1350);
+      setTimeout(() => { enterRooftop(); }, 1350);
     }
 
     function resetToRooftop(withGlitch) {
@@ -928,9 +1128,12 @@
     }
 
     function seekTo(sec) {
+      document.getElementById('start-play-btn').style.display = 'none';
       fallbackStartTime = Date.now();
       fallbackSeekOffset = sec;
       if (ytReady && ytPlayer) {
+        ytPlayer.unMute();
+        ytPlayer.setVolume(100);
         ytPlayer.seekTo(sec, true);
         ytPlayer.playVideo();
       }
@@ -938,10 +1141,12 @@
       if (sec < RUN_START_SEC) {
         currentState = STATE.WALKING;
         hasTriggeredBlink = false;
+        walkVideo.currentTime = 0;
         walkVideo.play().catch(() => {});
       } else {
         currentState = STATE.RUNNING;
         hasTriggeredBlink = false;
+        runVideo.currentTime = 0;
         runVideo.play().catch(() => {});
       }
     }
@@ -974,34 +1179,33 @@
         y = (H - drawH) * offsetYRatio + dy;
       }
       ctx.drawImage(mediaEl, x, y, drawW, drawH);
+      return { x, y, drawW, drawH };
     }
-
-    let frame = 0;
 
     function drawRooftopScene(W, H) {
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, W, H);
-      if (rooftopAsset.loaded) {
-        drawCoverMedia(rooftopAsset.img, rooftopAsset.img.width, rooftopAsset.img.height, W, H, 0.72, 1.0);
+      if (rooftopLoaded && rooftopImg.naturalWidth > 0) {
+        const box = drawCoverMedia(rooftopImg, rooftopImg.naturalWidth, rooftopImg.naturalHeight, W, H, 0.72, 1.0);
+        // Lock the hotspot directly to the CD player coordinates inside the rooftop artwork
+        const hs = document.getElementById('rooftop-hotspot');
+        hs.style.left = (box.x + box.drawW * 0.365) + 'px';
+        hs.style.top  = (box.y + box.drawH * 0.855) + 'px';
       }
     }
 
-    // Walking Scene (0:00 - 1:54): Loops 走路.mov seamlessly
     function drawWalkingScene(W, H) {
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, W, H);
-
       if (walkVideo.readyState >= 2 && walkVideo.videoWidth > 0) {
         ensureVideoPlaying(walkVideo, true);
         drawCoverMedia(walkVideo, walkVideo.videoWidth, walkVideo.videoHeight, W, H, 0.5, 1.01);
       }
     }
 
-    // Running Scene (1:55 - 2:39): Loops 衝刺.mov seamlessly
     function drawRunningScene(W, H) {
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, W, H);
-
       if (runVideo.readyState >= 2 && runVideo.videoWidth > 0) {
         ensureVideoPlaying(runVideo, true);
         drawCoverMedia(runVideo, runVideo.videoWidth, runVideo.videoHeight, W, H, 0.5, 1.01);
@@ -1012,22 +1216,18 @@
       }
     }
 
-    // Blinking Scene (2:40): Plays 眨眼.mov once
     function drawBlinkingScene(W, H) {
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, W, H);
-
       if (blinkVideo.readyState >= 2 && blinkVideo.videoWidth > 0) {
         ensureVideoPlaying(blinkVideo, true);
         drawCoverMedia(blinkVideo, blinkVideo.videoWidth, blinkVideo.videoHeight, W, H, 0.5, 1.01);
       }
     }
 
-    // Floating Sky Scene (After 眨眼.mov): Loops 漂浮.MP4 seamlessly
     function drawFloatingSkyScene(W, H) {
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, W, H);
-
       if (floatVideo.readyState >= 2 && floatVideo.videoWidth > 0) {
         ensureVideoPlaying(floatVideo, true);
         drawCoverMedia(floatVideo, floatVideo.videoWidth, floatVideo.videoHeight, W, H, 0.5, 1.01);
@@ -1046,7 +1246,6 @@
     }
 
     function renderLoop() {
-      frame++;
       const W = window.innerWidth;
       const H = window.innerHeight;
 
@@ -1062,7 +1261,6 @@
 
         updateLyricDisplay(curSec);
 
-        // Transition at 1:55 from 走路.mov to 衝刺.mov
         if (rawSec >= RUN_START_SEC && rawSec < BLINK_START_SEC && currentState === STATE.WALKING) {
           currentState = STATE.RUNNING;
           walkVideo.pause();
@@ -1070,7 +1268,6 @@
           runVideo.play().catch(() => {});
         }
 
-        // Transition at 2:40 to 眨眼.mov
         if (rawSec >= BLINK_START_SEC && !hasTriggeredBlink) {
           hasTriggeredBlink = true;
           playBlinkTransition();
