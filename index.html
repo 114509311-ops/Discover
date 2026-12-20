@@ -599,7 +599,7 @@
   <!-- 底層頂樓圖片：rooftop.png -->
   <img id="rooftop-bg" src="rooftop.png" alt="rooftop" />
 
-  <!-- 原生硬體加速影片層：已對齊「走路 2.mov」與「float_pixel_v2.mp4」 -->
+  <!-- 原生硬體加速影片層：檔名維持不變 -->
   <video id="walk-video" class="scene-video" src="走路 2.mov" loop muted playsinline preload="auto"></video>
   <video id="run-video" class="scene-video" src="衝刺.mov" loop muted playsinline preload="auto"></video>
   <video id="blink-video" class="scene-video" src="眨眼.mov" muted playsinline preload="auto"></video>
@@ -810,11 +810,24 @@
     });
     resizeGlitchCanvas();
 
+    function safeResetTime(vid) {
+      if (vid && vid.readyState >= 1) {
+        try { vid.currentTime = 0; } catch (e) {}
+      }
+    }
+
+    // 強化播放邏輯：未緩衝完成時自動監聽 canplay 補播
     function showOnlyVideo(activeVid) {
       [walkVideo, runVideo, blinkVideo, floatVideo].forEach(v => {
         if (v === activeVid) {
           v.classList.add('active');
-          v.play().catch(() => {});
+          v.muted = true;
+          const p = v.play();
+          if (p !== undefined) {
+            p.catch(() => {
+              v.addEventListener('canplay', () => v.play().catch(() => {}), { once: true });
+            });
+          }
         } else {
           v.classList.remove('active');
           if (!v.paused) v.pause();
@@ -965,7 +978,6 @@
       });
     }
 
-    // 精準計算 rooftop.png 熱區座標（已再往下調整至 0.91）
     function positionRooftopHotspot() {
       if (!rooftopBg.complete || rooftopBg.naturalWidth === 0) return;
       const W = window.innerWidth;
@@ -1001,10 +1013,20 @@
       }
     }
 
+    // 在使用者第一次點擊開始畫面時，預先解鎖所有影片的 Safari 自動播放權限
     document.getElementById('screen-start').addEventListener('click', () => {
       initAmbientSound();
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       playClickSound();
+
+      [walkVideo, runVideo, blinkVideo, floatVideo].forEach(v => {
+        v.muted = true;
+        v.play().then(() => {
+          v.pause();
+          safeResetTime(v);
+        }).catch(() => {});
+      });
+
       document.getElementById('screen-start').style.display = 'none';
       enterRooftop();
     });
@@ -1151,7 +1173,7 @@
 
         currentState = STATE.WALKING;
         hasTriggeredBlink = false;
-        walkVideo.currentTime = 0;
+        safeResetTime(walkVideo);
         showOnlyVideo(walkVideo);
 
         document.getElementById('playing-ui').style.display = 'flex';
@@ -1200,13 +1222,13 @@
     function enterFloatingState() {
       currentState = STATE.FLOATING;
       floatVideo.loop = true;
-      floatVideo.currentTime = 0;
+      safeResetTime(floatVideo);
       showOnlyVideo(floatVideo);
     }
 
     function playBlinkTransition() {
       currentState = STATE.BLINKING;
-      blinkVideo.currentTime = 0;
+      safeResetTime(blinkVideo);
       showOnlyVideo(blinkVideo);
     }
 
@@ -1255,12 +1277,12 @@
       if (sec < RUN_START_SEC) {
         currentState = STATE.WALKING;
         hasTriggeredBlink = false;
-        walkVideo.currentTime = 0;
+        safeResetTime(walkVideo);
         showOnlyVideo(walkVideo);
       } else {
         currentState = STATE.RUNNING;
         hasTriggeredBlink = false;
-        runVideo.currentTime = 0;
+        safeResetTime(runVideo);
         showOnlyVideo(runVideo);
       }
     }
@@ -1293,7 +1315,7 @@
 
         if (rawSec >= RUN_START_SEC && rawSec < BLINK_START_SEC && currentState === STATE.WALKING) {
           currentState = STATE.RUNNING;
-          runVideo.currentTime = 0;
+          safeResetTime(runVideo);
           showOnlyVideo(runVideo);
         }
 
