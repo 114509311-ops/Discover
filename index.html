@@ -25,7 +25,7 @@
       overflow: hidden;
     }
 
-    /* 底層頂樓圖片：檔名已對齊 rooftop.png */
+    /* 底層頂樓圖片：rooftop.png */
     #rooftop-bg {
       position: fixed;
       inset: 0;
@@ -37,7 +37,7 @@
       display: block;
     }
 
-    /* 影片直接用原生硬體加速播放，保證等比例置中不扭曲、不卡頓 */
+    /* 原生硬體加速影片層：用 opacity 交叉淡入減少切換卡頓 */
     .scene-video {
       position: fixed;
       inset: 0;
@@ -46,11 +46,17 @@
       object-fit: cover;
       object-position: center center;
       z-index: 2;
-      display: none;
+      opacity: 0;
+      pointer-events: none;
       background: #000;
+      transition: opacity 0.28s ease;
     }
 
-    /* 僅在 Glitch 結束畫面時顯示 Canvas */
+    .scene-video.active {
+      opacity: 1;
+      z-index: 3;
+    }
+
     #glitch-canvas {
       position: fixed;
       inset: 0;
@@ -165,7 +171,7 @@
     #rooftop-hotspot {
       position: fixed;
       left: 50%;
-      top: 78%;
+      top: 86%;
       width: 112px;
       height: 112px;
       transform: translate(-50%, -50%);
@@ -593,8 +599,8 @@
   <!-- 底層頂樓圖片：rooftop.png -->
   <img id="rooftop-bg" src="rooftop.png" alt="rooftop" />
 
-  <!-- 原生硬體加速影片層：等比例置中、不扭曲、流暢不卡頓 -->
-  <video id="walk-video" class="scene-video" src="走路.mov" loop muted playsinline preload="auto"></video>
+  <!-- 原生硬體加速影片層：已對齊「走路 2.mov」 -->
+  <video id="walk-video" class="scene-video" src="走路 2.mov" loop muted playsinline preload="auto"></video>
   <video id="run-video" class="scene-video" src="衝刺.mov" loop muted playsinline preload="auto"></video>
   <video id="blink-video" class="scene-video" src="眨眼.mov" muted playsinline preload="auto"></video>
   <video id="float-video" class="scene-video" src="漂浮.mp4" loop muted playsinline preload="auto"></video>
@@ -750,10 +756,10 @@
     let audioCtx = null;
     let windGain = null;
 
-    // 整體往後移 2 秒（從原本 +2 改回 0）
     let lyricOffset = 0;
     let fallbackStartTime = null;
     let fallbackSeekOffset = 0;
+    let isSessionStarting = false; // 避免重玩瞬間讀到 YouTube 舊時間
 
     const VIDEO_ID = 'f1V0cQFyC7E';
     const RUN_START_SEC = 115;   // 01:55
@@ -806,13 +812,14 @@
     });
     resizeGlitchCanvas();
 
+    // 以 opacity 交叉切換影片，減少切換瞬間的黑幀與卡頓
     function showOnlyVideo(activeVid) {
       [walkVideo, runVideo, blinkVideo, floatVideo].forEach(v => {
         if (v === activeVid) {
-          v.style.display = 'block';
+          v.classList.add('active');
           v.play().catch(() => {});
         } else {
-          v.style.display = 'none';
+          v.classList.remove('active');
           if (!v.paused) v.pause();
         }
       });
@@ -820,19 +827,12 @@
 
     function hideAllVideos() {
       [walkVideo, runVideo, blinkVideo, floatVideo].forEach(v => {
-        v.style.display = 'none';
+        v.classList.remove('active');
         if (!v.paused) v.pause();
       });
     }
 
-    // 走路、衝刺、漂浮（循環直到音樂結束）加上 ended 自動重播保險
-    [walkVideo, runVideo, floatVideo].forEach(vid => {
-      vid.addEventListener('ended', () => {
-        vid.currentTime = 0;
-        vid.play().catch(() => {});
-      });
-    });
-
+    // 眨眼播放一次後無縫進入漂浮循環
     blinkVideo.addEventListener('ended', () => {
       if (currentState === STATE.BLINKING) {
         enterFloatingState();
@@ -840,7 +840,7 @@
     });
 
     // ----------------------------------------
-    // Web Audio API：風聲加大 + 按鍵音效 + CD 拖移音效
+    // Web Audio API：風聲再加大 + 按鍵音效 + CD 拖移音效
     // ----------------------------------------
     function initAmbientSound() {
       if (audioCtx) return;
@@ -858,10 +858,10 @@
 
       const filter = audioCtx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.value = 320;
+      filter.frequency.value = 480; // 放寬高頻讓風切聲更明顯
 
       windGain = audioCtx.createGain();
-      windGain.gain.value = 0.095; // 風聲加大一點點
+      windGain.gain.value = 0.22; // 風聲加大，凸顯進音樂時的反差
 
       whiteNoise.connect(filter);
       filter.connect(windGain);
@@ -941,7 +941,6 @@
       noise.start();
     }
 
-    // 所有按鈕自動綁定按鍵音
     document.querySelectorAll('button').forEach(btn => {
       btn.addEventListener('pointerdown', playClickSound);
     });
@@ -973,7 +972,7 @@
       });
     }
 
-    // 精準計算 rooftop.png 在 object-fit: cover + center 72% 下的熱區座標
+    // 精準計算 rooftop.png 熱區座標（已往下調整至 0.86）
     function positionRooftopHotspot() {
       if (!rooftopBg.complete || rooftopBg.naturalWidth === 0) return;
       const W = window.innerWidth;
@@ -994,10 +993,20 @@
       }
       const hs = document.getElementById('rooftop-hotspot');
       hs.style.left = (x + drawW * 0.42) + 'px';
-      hs.style.top  = (y + drawH * 0.80) + 'px';
+      hs.style.top  = (y + drawH * 0.86) + 'px';
     }
 
     rooftopBg.addEventListener('load', positionRooftopHotspot);
+
+    function resetYouTubeToZero() {
+      if (ytReady && ytPlayer) {
+        try {
+          ytPlayer.stopVideo();
+          ytPlayer.seekTo(0, true);
+          ytPlayer.pauseVideo();
+        } catch (e) {}
+      }
+    }
 
     document.getElementById('screen-start').addEventListener('click', () => {
       initAmbientSound();
@@ -1010,11 +1019,15 @@
     function enterRooftop() {
       currentState = STATE.ROOFTOP;
       fallbackStartTime = null;
+      fallbackSeekOffset = 0;
+      hasTriggeredBlink = false;
+      isSessionStarting = false;
+      resetYouTubeToZero();
       hideAllVideos();
       glitchCanvas.style.display = 'none';
       rooftopBg.style.display = 'block';
       positionRooftopHotspot();
-      if (windGain && audioCtx) windGain.gain.setTargetAtTime(0.095, audioCtx.currentTime, 0.5);
+      if (windGain && audioCtx) windGain.gain.setTargetAtTime(0.22, audioCtx.currentTime, 0.35);
       document.getElementById('rooftop-hotspot').style.display = 'flex';
       document.getElementById('playing-ui').style.display = 'none';
       document.getElementById('demo-controls').style.display = 'none';
@@ -1029,12 +1042,16 @@
     });
 
     function openPlayerMenu() {
-      if (ytReady && ytPlayer) ytPlayer.pauseVideo();
+      resetYouTubeToZero();
       hideAllVideos();
       glitchCanvas.style.display = 'none';
       fallbackStartTime = null;
+      fallbackSeekOffset = 0;
+      hasTriggeredBlink = false;
+      isSessionStarting = false;
       currentState = STATE.PLAYER;
       rooftopBg.style.display = 'block';
+      if (windGain && audioCtx) windGain.gain.setTargetAtTime(0.22, audioCtx.currentTime, 0.35);
       document.getElementById('rooftop-hotspot').style.display = 'none';
       document.getElementById('start-play-btn').style.display = 'none';
       document.getElementById('yt-wrapper').classList.remove('visible');
@@ -1124,6 +1141,13 @@
         return;
       }
 
+      // 第二次重玩時強制先將播放器與狀態歸零，避免直接跳入衝刺畫面
+      isSessionStarting = true;
+      fallbackStartTime = null;
+      fallbackSeekOffset = 0;
+      hasTriggeredBlink = false;
+      resetYouTubeToZero();
+
       document.getElementById('yt-wrapper').classList.add('visible');
 
       const curtain = document.getElementById('fade-curtain');
@@ -1132,7 +1156,8 @@
       setTimeout(() => {
         document.getElementById('screen-player').style.display = 'none';
         rooftopBg.style.display = 'none';
-        if (windGain && audioCtx) windGain.gain.setTargetAtTime(0.004, audioCtx.currentTime, 0.5);
+        // 進音樂前先讓風聲快速降下來，凸顯進歌瞬間的反差
+        if (windGain && audioCtx) windGain.gain.setTargetAtTime(0.002, audioCtx.currentTime, 0.25);
 
         currentState = STATE.WALKING;
         hasTriggeredBlink = false;
@@ -1150,6 +1175,7 @@
     }
 
     function startFromZeroPlay() {
+      isSessionStarting = false;
       document.getElementById('start-play-btn').style.display = 'none';
       seekTo(0);
     }
@@ -1198,7 +1224,8 @@
       if (currentState === STATE.GLITCH) return;
       currentState = STATE.GLITCH;
       fallbackStartTime = null;
-      if (ytReady && ytPlayer) ytPlayer.pauseVideo();
+      fallbackSeekOffset = 0;
+      resetYouTubeToZero();
       hideAllVideos();
       glitchCanvas.style.display = 'block';
       playSoftStaticSound(1.2);
@@ -1212,17 +1239,21 @@
     }
 
     function resetToRooftop(withGlitch) {
-      if (ytReady && ytPlayer) ytPlayer.pauseVideo();
+      resetYouTubeToZero();
       hideAllVideos();
       fallbackStartTime = null;
+      fallbackSeekOffset = 0;
       if (withGlitch) triggerGlitchEnding();
       else enterRooftop();
     }
 
     function seekTo(sec) {
+      isSessionStarting = false;
       document.getElementById('start-play-btn').style.display = 'none';
       rooftopBg.style.display = 'none';
       glitchCanvas.style.display = 'none';
+      if (windGain && audioCtx) windGain.gain.setTargetAtTime(0.002, audioCtx.currentTime, 0.25);
+
       fallbackStartTime = Date.now();
       fallbackSeekOffset = sec;
       if (ytReady && ytPlayer) {
@@ -1258,7 +1289,7 @@
     }
 
     function renderLoop() {
-      if (currentState === STATE.WALKING || currentState === STATE.RUNNING || currentState === STATE.BLINKING || currentState === STATE.FLOATING) {
+      if ((currentState === STATE.WALKING || currentState === STATE.RUNNING || currentState === STATE.BLINKING || currentState === STATE.FLOATING) && !isSessionStarting) {
         const ytSec = (ytReady && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') ? ytPlayer.getCurrentTime() : 0;
         const fallbackSec = fallbackStartTime ? ((Date.now() - fallbackStartTime) / 1000 + fallbackSeekOffset) : 0;
         const rawSec = ytSec > 0.1 ? ytSec : fallbackSec;
