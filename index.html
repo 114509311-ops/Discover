@@ -171,7 +171,7 @@
     #rooftop-hotspot {
       position: fixed;
       left: 50%;
-      top: 86%;
+      top: 91%;
       width: 112px;
       height: 112px;
       transform: translate(-50%, -50%);
@@ -599,11 +599,11 @@
   <!-- 底層頂樓圖片：rooftop.png -->
   <img id="rooftop-bg" src="rooftop.png" alt="rooftop" />
 
-  <!-- 原生硬體加速影片層：已對齊「走路 2.mov」 -->
+  <!-- 原生硬體加速影片層：已對齊「走路 2.mov」與「float_pixel_v2.mp4」 -->
   <video id="walk-video" class="scene-video" src="走路 2.mov" loop muted playsinline preload="auto"></video>
   <video id="run-video" class="scene-video" src="衝刺.mov" loop muted playsinline preload="auto"></video>
   <video id="blink-video" class="scene-video" src="眨眼.mov" muted playsinline preload="auto"></video>
-  <video id="float-video" class="scene-video" src="漂浮.mp4" loop muted playsinline preload="auto"></video>
+  <video id="float-video" class="scene-video" src="float_pixel_v2.mp4" loop muted playsinline preload="auto"></video>
 
   <canvas id="glitch-canvas"></canvas>
 
@@ -685,10 +685,9 @@
     <div>
       <h2>// AUTHOR_INFO.TXT</h2>
       <p style="font-family:'Space Mono',monospace; line-height:2.1;">
-        NAME (EN) : Kelly<br>
-        NAME (ZH) : 黃海寧<br>
-        SCHOOL    : NCCU (National Chengchi University)<br>
-        INSTAGRAM : <a href="https://instagram.com/kk.k3lly" target="_blank" style="color:#fff; text-decoration:underline;">@kk.k3lly</a>
+        NAME   : 黃海寧 Kelly<br>
+        SCHOOL : NCCU (National Chengchi University)<br>
+        INS    : <a href="https://instagram.com/kk.k3lly" target="_blank" style="color:#fff; text-decoration:underline;">@kk.k3lly</a>
       </p>
     </div>
     <button class="pixel-btn interactive" style="margin-top:20px; align-self:flex-start;" onclick="closeModals()">[ EJECT DISC ]</button>
@@ -759,7 +758,7 @@
     let lyricOffset = 0;
     let fallbackStartTime = null;
     let fallbackSeekOffset = 0;
-    let isSessionStarting = false; // 避免重玩瞬間讀到 YouTube 舊時間
+    let isSessionStarting = false;
 
     const VIDEO_ID = 'f1V0cQFyC7E';
     const RUN_START_SEC = 115;   // 01:55
@@ -785,8 +784,7 @@
       { time: 114, en: "", zh: "" },
       { time: 115, en: "I can't help but repeat myself", zh: "我忍不住一再重複著那句話" },
       { time: 120, en: "\"I know it's not your fault\"", zh: "「我知道，這不是你的錯」" },
-      { time: 124, en: "Still lately, I begin to shake", zh: "可近來，我卻開始控制不住地顫抖" },
-      { time: 135, en: "For no reason at all", zh: "毫無來由地" },
+      { time: 124, en: "Still lately, I begin to shake for no reason at all", zh: "可近來，我卻開始毫無來由地顫抖" },
       { time: 158, en: "", zh: "" }
     ];
 
@@ -812,7 +810,6 @@
     });
     resizeGlitchCanvas();
 
-    // 以 opacity 交叉切換影片，減少切換瞬間的黑幀與卡頓
     function showOnlyVideo(activeVid) {
       [walkVideo, runVideo, blinkVideo, floatVideo].forEach(v => {
         if (v === activeVid) {
@@ -832,16 +829,12 @@
       });
     }
 
-    // 眨眼播放一次後無縫進入漂浮循環
     blinkVideo.addEventListener('ended', () => {
       if (currentState === STATE.BLINKING) {
         enterFloatingState();
       }
     });
 
-    // ----------------------------------------
-    // Web Audio API：風聲再加大 + 按鍵音效 + CD 拖移音效
-    // ----------------------------------------
     function initAmbientSound() {
       if (audioCtx) return;
       const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -858,10 +851,10 @@
 
       const filter = audioCtx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.value = 480; // 放寬高頻讓風切聲更明顯
+      filter.frequency.value = 480;
 
       windGain = audioCtx.createGain();
-      windGain.gain.value = 0.22; // 風聲加大，凸顯進音樂時的反差
+      windGain.gain.value = 0.22;
 
       whiteNoise.connect(filter);
       filter.connect(windGain);
@@ -972,7 +965,7 @@
       });
     }
 
-    // 精準計算 rooftop.png 熱區座標（已往下調整至 0.86）
+    // 精準計算 rooftop.png 熱區座標（已再往下調整至 0.91）
     function positionRooftopHotspot() {
       if (!rooftopBg.complete || rooftopBg.naturalWidth === 0) return;
       const W = window.innerWidth;
@@ -993,7 +986,7 @@
       }
       const hs = document.getElementById('rooftop-hotspot');
       hs.style.left = (x + drawW * 0.42) + 'px';
-      hs.style.top  = (y + drawH * 0.86) + 'px';
+      hs.style.top  = (y + drawH * 0.91) + 'px';
     }
 
     rooftopBg.addEventListener('load', positionRooftopHotspot);
@@ -1064,7 +1057,6 @@
       enterRooftop();
     }
 
-    // CD Drag & Drop + Sound Effects
     const dropzone = document.getElementById('cd-dropzone');
     let wasInMagnet = false;
 
@@ -1141,7 +1133,6 @@
         return;
       }
 
-      // 第二次重玩時強制先將播放器與狀態歸零，避免直接跳入衝刺畫面
       isSessionStarting = true;
       fallbackStartTime = null;
       fallbackSeekOffset = 0;
@@ -1156,7 +1147,6 @@
       setTimeout(() => {
         document.getElementById('screen-player').style.display = 'none';
         rooftopBg.style.display = 'none';
-        // 進音樂前先讓風聲快速降下來，凸顯進歌瞬間的反差
         if (windGain && audioCtx) windGain.gain.setTargetAtTime(0.002, audioCtx.currentTime, 0.25);
 
         currentState = STATE.WALKING;
