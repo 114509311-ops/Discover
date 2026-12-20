@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>DiscOver — I Can't Handle Change</title>
-  <link rel="preload" as="image" href="rooftop jpg.png" />
+  <link rel="preload" as="image" href="rooftop.png" />
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Noto+Serif+TC:wght@400;600&display=swap');
 
@@ -25,7 +25,7 @@
       overflow: hidden;
     }
 
-    /* 底層頂樓照片保底，確保即時顯示 */
+    /* 底層頂樓圖片：檔名已對齊 rooftop.png */
     #rooftop-bg {
       position: fixed;
       inset: 0;
@@ -37,16 +37,28 @@
       display: block;
     }
 
-    #scene-canvas {
+    /* 影片直接用原生硬體加速播放，保證等比例置中不扭曲、不卡頓 */
+    .scene-video {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
-      z-index: 1;
+      object-fit: cover;
+      object-position: center center;
+      z-index: 2;
+      display: none;
+      background: #000;
     }
 
-    .hidden-video {
+    /* 僅在 Glitch 結束畫面時顯示 Canvas */
+    #glitch-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 28;
       display: none;
+      pointer-events: none;
     }
 
     .ui-layer {
@@ -65,9 +77,7 @@
       cursor: pointer;
     }
 
-    /* ========================================
-       Screen 0: Start Screen with Realistic CD
-       ======================================== */
+    /* Screen 0: Start Screen */
     #screen-start {
       position: fixed;
       inset: 0;
@@ -151,13 +161,11 @@
       50% { opacity: 0.18; }
     }
 
-    /* ========================================
-       Rooftop CD Player Hotspot
-       ======================================== */
+    /* Rooftop CD Player Hotspot */
     #rooftop-hotspot {
       position: fixed;
-      left: 38.5%;
-      top: 86.5%;
+      left: 50%;
+      top: 78%;
       width: 112px;
       height: 112px;
       transform: translate(-50%, -50%);
@@ -190,9 +198,7 @@
       50% { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
     }
 
-    /* ========================================
-       Screen 2: Retro Portable CD Player & Discs
-       ======================================== */
+    /* Screen 2: Portable CD Player & Discs */
     #screen-player {
       position: fixed;
       inset: 0;
@@ -419,9 +425,7 @@
       color: #efefef;
     }
 
-    /* ========================================
-       Synced Bilingual Lyrics (No Black Box, Soft Edge Glow)
-       ======================================== */
+    /* Synced Bilingual Lyrics (No Black Box, Soft Glow) */
     #lyric-box {
       position: fixed;
       bottom: 8.5%;
@@ -586,16 +590,16 @@
 </head>
 <body>
 
-  <!-- 底層頂樓圖片：檔名已對齊 rooftop jpg.png -->
-  <img id="rooftop-bg" src="rooftop jpg.png" alt="rooftop" />
+  <!-- 底層頂樓圖片：rooftop.png -->
+  <img id="rooftop-bg" src="rooftop.png" alt="rooftop" />
 
-  <!-- 影片檔名已對齊：走路.mov、衝刺.mov、眨眼.mov、漂浮.mp4 -->
-  <video id="walk-video" class="hidden-video" src="走路.mov" loop muted playsinline preload="auto"></video>
-  <video id="run-video" class="hidden-video" src="衝刺.mov" loop muted playsinline preload="auto"></video>
-  <video id="blink-video" class="hidden-video" src="眨眼.mov" muted playsinline preload="auto"></video>
-  <video id="float-video" class="hidden-video" src="漂浮.mp4" loop muted playsinline preload="auto"></video>
+  <!-- 原生硬體加速影片層：等比例置中、不扭曲、流暢不卡頓 -->
+  <video id="walk-video" class="scene-video" src="走路.mov" loop muted playsinline preload="auto"></video>
+  <video id="run-video" class="scene-video" src="衝刺.mov" loop muted playsinline preload="auto"></video>
+  <video id="blink-video" class="scene-video" src="眨眼.mov" muted playsinline preload="auto"></video>
+  <video id="float-video" class="scene-video" src="漂浮.mp4" loop muted playsinline preload="auto"></video>
 
-  <canvas id="scene-canvas"></canvas>
+  <canvas id="glitch-canvas"></canvas>
 
   <div id="eyelid-top" class="eyelid"></div>
   <div id="eyelid-bottom" class="eyelid"></div>
@@ -635,7 +639,6 @@
     <div class="player-right" id="cd-rack">
       <div style="font-family:'Silkscreen',monospace; font-size:0.7rem; color:#ccc;">SELECT A DISC</div>
 
-      <!-- Disc 1: Music -->
       <div class="cd-slot">
         <div class="cd-item" data-cd="roar" id="cd-roar">
           <div class="cd-item-label">TRACK 01<br>ROAR</div>
@@ -643,7 +646,6 @@
         <div class="cd-caption">I Can't Handle Change</div>
       </div>
 
-      <!-- Disc 2: Creative Concept -->
       <div class="cd-slot">
         <div class="cd-item" data-cd="concept" id="cd-concept">
           <div class="cd-item-label">CONCEPT<br>NOTE</div>
@@ -651,7 +653,6 @@
         <div class="cd-caption">Creative Concept</div>
       </div>
 
-      <!-- Disc 3: Author Info -->
       <div class="cd-slot">
         <div class="cd-item" data-cd="info" id="cd-info">
           <div class="cd-item-label">AUTHOR<br>INFO</div>
@@ -748,7 +749,9 @@
     let ytReady = false;
     let audioCtx = null;
     let windGain = null;
-    let lyricOffset = 2; // 歌詞整體提前 2 秒
+
+    // 整體往後移 2 秒（從原本 +2 改回 0）
+    let lyricOffset = 0;
     let fallbackStartTime = null;
     let fallbackSeekOffset = 0;
 
@@ -778,7 +781,7 @@
       { time: 120, en: "\"I know it's not your fault\"", zh: "「我知道，這不是你的錯」" },
       { time: 124, en: "Still lately, I begin to shake", zh: "可近來，我卻開始控制不住地顫抖" },
       { time: 135, en: "For no reason at all", zh: "毫無來由地" },
-      { time: 156, en: "", zh: "" }
+      { time: 158, en: "", zh: "" }
     ];
 
     function adjustSync(delta) {
@@ -790,18 +793,39 @@
     const runVideo   = document.getElementById('run-video');
     const blinkVideo = document.getElementById('blink-video');
     const floatVideo = document.getElementById('float-video');
+    const glitchCanvas = document.getElementById('glitch-canvas');
+    const gCtx = glitchCanvas.getContext('2d');
 
-    let walkVideoReady  = false;
-    let runVideoReady   = false;
-    let blinkVideoReady = false;
-    let floatVideoReady = false;
+    function resizeGlitchCanvas() {
+      glitchCanvas.width = window.innerWidth;
+      glitchCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', () => {
+      resizeGlitchCanvas();
+      positionRooftopHotspot();
+    });
+    resizeGlitchCanvas();
 
-    walkVideo.addEventListener('loadeddata', () => { walkVideoReady = true; });
-    runVideo.addEventListener('loadeddata', () => { runVideoReady = true; });
-    blinkVideo.addEventListener('loadeddata', () => { blinkVideoReady = true; });
-    floatVideo.addEventListener('loadeddata', () => { floatVideoReady = true; });
+    function showOnlyVideo(activeVid) {
+      [walkVideo, runVideo, blinkVideo, floatVideo].forEach(v => {
+        if (v === activeVid) {
+          v.style.display = 'block';
+          v.play().catch(() => {});
+        } else {
+          v.style.display = 'none';
+          if (!v.paused) v.pause();
+        }
+      });
+    }
 
-    // 走路、衝刺、漂浮（一直循環到音樂結束）都加上 ended 自動重播保險
+    function hideAllVideos() {
+      [walkVideo, runVideo, blinkVideo, floatVideo].forEach(v => {
+        v.style.display = 'none';
+        if (!v.paused) v.pause();
+      });
+    }
+
+    // 走路、衝刺、漂浮（循環直到音樂結束）加上 ended 自動重播保險
     [walkVideo, runVideo, floatVideo].forEach(vid => {
       vid.addEventListener('ended', () => {
         vid.currentTime = 0;
@@ -809,23 +833,118 @@
       });
     });
 
-    // 眨眼播放一次後無縫進入漂浮循環
     blinkVideo.addEventListener('ended', () => {
       if (currentState === STATE.BLINKING) {
         enterFloatingState();
       }
     });
 
-    function ensureVideoPlaying(vid, isReady) {
-      if (!isReady) return;
-      if (vid.paused) vid.play().catch(() => {});
+    // ----------------------------------------
+    // Web Audio API：風聲加大 + 按鍵音效 + CD 拖移音效
+    // ----------------------------------------
+    function initAmbientSound() {
+      if (audioCtx) return;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+
+      const bufferSize = 2 * audioCtx.sampleRate;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+
+      const whiteNoise = audioCtx.createBufferSource();
+      whiteNoise.buffer = noiseBuffer;
+      whiteNoise.loop = true;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 320;
+
+      windGain = audioCtx.createGain();
+      windGain.gain.value = 0.095; // 風聲加大一點點
+
+      whiteNoise.connect(filter);
+      filter.connect(windGain);
+      windGain.connect(audioCtx.destination);
+      whiteNoise.start(0);
     }
 
-    function pauseAllSceneVideos() {
-      [walkVideo, runVideo, blinkVideo, floatVideo].forEach(v => {
-        if (!v.paused) v.pause();
-      });
+    function playClickSound() {
+      if (!audioCtx) initAmbientSound();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(680, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.055);
+      gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.065);
     }
+
+    function playDragSound() {
+      if (!audioCtx) initAmbientSound();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(560, audioCtx.currentTime + 0.045);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.055);
+    }
+
+    function playInsertSound() {
+      if (!audioCtx) initAmbientSound();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(95, now + 0.09);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    }
+
+    function playSoftStaticSound(duration = 1.2) {
+      if (!audioCtx) return;
+      const bufferSize = audioCtx.sampleRate * duration;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const lowpass = audioCtx.createBiquadFilter();
+      lowpass.type = 'lowpass';
+      lowpass.frequency.value = 480;
+
+      const softGain = audioCtx.createGain();
+      softGain.gain.setValueAtTime(0.045, audioCtx.currentTime);
+      softGain.gain.exponentialRampToValueAtTime(0.003, audioCtx.currentTime + duration);
+
+      noise.connect(lowpass);
+      lowpass.connect(softGain);
+      softGain.connect(audioCtx.destination);
+      noise.start();
+    }
+
+    // 所有按鈕自動綁定按鍵音
+    document.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('pointerdown', playClickSound);
+    });
 
     function onYouTubeIframeAPIReady() {
       ytPlayer = new YT.Player('yt-player', {
@@ -854,59 +973,36 @@
       });
     }
 
-    function initAmbientSound() {
-      if (audioCtx) return;
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AudioContext();
-
-      const bufferSize = 2 * audioCtx.sampleRate;
-      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const output = noiseBuffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
-
-      const whiteNoise = audioCtx.createBufferSource();
-      whiteNoise.buffer = noiseBuffer;
-      whiteNoise.loop = true;
-
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 250;
-
-      windGain = audioCtx.createGain();
-      windGain.gain.value = 0.035;
-
-      whiteNoise.connect(filter);
-      filter.connect(windGain);
-      windGain.connect(audioCtx.destination);
-      whiteNoise.start(0);
+    // 精準計算 rooftop.png 在 object-fit: cover + center 72% 下的熱區座標
+    function positionRooftopHotspot() {
+      if (!rooftopBg.complete || rooftopBg.naturalWidth === 0) return;
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const imgRatio = rooftopBg.naturalWidth / rooftopBg.naturalHeight;
+      const viewRatio = W / H;
+      let drawW, drawH, x, y;
+      if (imgRatio > viewRatio) {
+        drawH = H;
+        drawW = drawH * imgRatio;
+        x = (W - drawW) / 2;
+        y = 0;
+      } else {
+        drawW = W;
+        drawH = drawW / imgRatio;
+        x = 0;
+        y = (H - drawH) * 0.72;
+      }
+      const hs = document.getElementById('rooftop-hotspot');
+      hs.style.left = (x + drawW * 0.42) + 'px';
+      hs.style.top  = (y + drawH * 0.80) + 'px';
     }
 
-    function playSoftStaticSound(duration = 1.2) {
-      if (!audioCtx) return;
-      const bufferSize = audioCtx.sampleRate * duration;
-      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = buffer;
-
-      const lowpass = audioCtx.createBiquadFilter();
-      lowpass.type = 'lowpass';
-      lowpass.frequency.value = 480;
-
-      const softGain = audioCtx.createGain();
-      softGain.gain.setValueAtTime(0.03, audioCtx.currentTime);
-      softGain.gain.exponentialRampToValueAtTime(0.003, audioCtx.currentTime + duration);
-
-      noise.connect(lowpass);
-      lowpass.connect(softGain);
-      softGain.connect(audioCtx.destination);
-      noise.start();
-    }
+    rooftopBg.addEventListener('load', positionRooftopHotspot);
 
     document.getElementById('screen-start').addEventListener('click', () => {
       initAmbientSound();
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      playClickSound();
       document.getElementById('screen-start').style.display = 'none';
       enterRooftop();
     });
@@ -914,9 +1010,11 @@
     function enterRooftop() {
       currentState = STATE.ROOFTOP;
       fallbackStartTime = null;
-      pauseAllSceneVideos();
+      hideAllVideos();
+      glitchCanvas.style.display = 'none';
       rooftopBg.style.display = 'block';
-      if (windGain) windGain.gain.setTargetAtTime(0.035, audioCtx.currentTime, 0.5);
+      positionRooftopHotspot();
+      if (windGain && audioCtx) windGain.gain.setTargetAtTime(0.095, audioCtx.currentTime, 0.5);
       document.getElementById('rooftop-hotspot').style.display = 'flex';
       document.getElementById('playing-ui').style.display = 'none';
       document.getElementById('demo-controls').style.display = 'none';
@@ -925,11 +1023,15 @@
       document.getElementById('yt-wrapper').classList.remove('visible');
     }
 
-    document.getElementById('rooftop-hotspot').addEventListener('click', openPlayerMenu);
+    document.getElementById('rooftop-hotspot').addEventListener('click', () => {
+      playClickSound();
+      openPlayerMenu();
+    });
 
     function openPlayerMenu() {
       if (ytReady && ytPlayer) ytPlayer.pauseVideo();
-      pauseAllSceneVideos();
+      hideAllVideos();
+      glitchCanvas.style.display = 'none';
       fallbackStartTime = null;
       currentState = STATE.PLAYER;
       rooftopBg.style.display = 'block';
@@ -945,12 +1047,17 @@
       enterRooftop();
     }
 
+    // CD Drag & Drop + Sound Effects
     const dropzone = document.getElementById('cd-dropzone');
+    let wasInMagnet = false;
+
     document.querySelectorAll('.cd-item').forEach(cd => {
       let startX = 0, startY = 0, isDragging = false;
 
       cd.addEventListener('pointerdown', (e) => {
         isDragging = true;
+        wasInMagnet = false;
+        playDragSound();
         startX = e.clientX;
         startY = e.clientY;
         cd.setPointerCapture(e.pointerId);
@@ -969,8 +1076,16 @@
           (cdRect.left + cdRect.width / 2) - (dzRect.left + dzRect.width / 2),
           (cdRect.top + cdRect.height / 2) - (dzRect.top + dzRect.height / 2)
         );
-        if (dist < 120) dropzone.classList.add('magnet-active');
-        else dropzone.classList.remove('magnet-active');
+        if (dist < 120) {
+          dropzone.classList.add('magnet-active');
+          if (!wasInMagnet) {
+            wasInMagnet = true;
+            playDragSound();
+          }
+        } else {
+          dropzone.classList.remove('magnet-active');
+          wasInMagnet = false;
+        }
       });
 
       cd.addEventListener('pointerup', (e) => {
@@ -982,6 +1097,7 @@
         if (dropzone.classList.contains('magnet-active')) {
           dropzone.classList.remove('magnet-active');
           cd.style.transform = '';
+          playInsertSound();
           handleCdInserted(cd.dataset.cd);
         } else {
           cd.style.transition = 'transform 0.3s ease';
@@ -1010,22 +1126,19 @@
 
       document.getElementById('yt-wrapper').classList.add('visible');
 
-      [walkVideo, runVideo, blinkVideo, floatVideo].forEach(v => {
-        v.currentTime = 0;
-        v.play().then(() => v.pause()).catch(() => {});
-      });
-
       const curtain = document.getElementById('fade-curtain');
       setTimeout(() => { curtain.style.opacity = '1'; }, 180);
 
       setTimeout(() => {
         document.getElementById('screen-player').style.display = 'none';
         rooftopBg.style.display = 'none';
-        if (windGain) windGain.gain.setTargetAtTime(0.004, audioCtx.currentTime, 0.5);
+        if (windGain && audioCtx) windGain.gain.setTargetAtTime(0.004, audioCtx.currentTime, 0.5);
 
         currentState = STATE.WALKING;
         hasTriggeredBlink = false;
-        walkVideo.playbackRate = 1.0;
+        walkVideo.currentTime = 0;
+        showOnlyVideo(walkVideo);
+
         document.getElementById('playing-ui').style.display = 'flex';
         document.getElementById('demo-controls').style.display = 'flex';
         document.getElementById('start-play-btn').style.display = 'flex';
@@ -1070,31 +1183,15 @@
 
     function enterFloatingState() {
       currentState = STATE.FLOATING;
-      pauseAllSceneVideos();
       floatVideo.loop = true;
       floatVideo.currentTime = 0;
-      floatVideo.play().catch(() => {});
+      showOnlyVideo(floatVideo);
     }
 
     function playBlinkTransition() {
-      pauseAllSceneVideos();
-      if (blinkVideoReady && blinkVideo.videoWidth > 0) {
-        currentState = STATE.BLINKING;
-        blinkVideo.currentTime = 0;
-        blinkVideo.play().catch(() => { enterFloatingState(); });
-      } else {
-        const topLid = document.getElementById('eyelid-top');
-        const botLid = document.getElementById('eyelid-bottom');
-        topLid.style.height = '52%';
-        botLid.style.height = '52%';
-        setTimeout(() => { topLid.style.height = '18%'; botLid.style.height = '18%'; }, 380);
-        setTimeout(() => { topLid.style.height = '52%'; botLid.style.height = '52%'; }, 850);
-        setTimeout(() => {
-          enterFloatingState();
-          topLid.style.height = '0%';
-          botLid.style.height = '0%';
-        }, 1350);
-      }
+      currentState = STATE.BLINKING;
+      blinkVideo.currentTime = 0;
+      showOnlyVideo(blinkVideo);
     }
 
     function triggerGlitchEnding() {
@@ -1102,7 +1199,8 @@
       currentState = STATE.GLITCH;
       fallbackStartTime = null;
       if (ytReady && ytPlayer) ytPlayer.pauseVideo();
-      pauseAllSceneVideos();
+      hideAllVideos();
+      glitchCanvas.style.display = 'block';
       playSoftStaticSound(1.2);
       document.getElementById('lyric-box').style.display = 'none';
       document.getElementById('playing-ui').style.display = 'none';
@@ -1115,7 +1213,7 @@
 
     function resetToRooftop(withGlitch) {
       if (ytReady && ytPlayer) ytPlayer.pauseVideo();
-      pauseAllSceneVideos();
+      hideAllVideos();
       fallbackStartTime = null;
       if (withGlitch) triggerGlitchEnding();
       else enterRooftop();
@@ -1124,6 +1222,7 @@
     function seekTo(sec) {
       document.getElementById('start-play-btn').style.display = 'none';
       rooftopBg.style.display = 'none';
+      glitchCanvas.style.display = 'none';
       fallbackStartTime = Date.now();
       fallbackSeekOffset = sec;
       if (ytReady && ytPlayer) {
@@ -1132,132 +1231,33 @@
         ytPlayer.seekTo(sec, true);
         ytPlayer.playVideo();
       }
-      pauseAllSceneVideos();
       if (sec < RUN_START_SEC) {
         currentState = STATE.WALKING;
         hasTriggeredBlink = false;
-        walkVideo.playbackRate = 1.0;
         walkVideo.currentTime = 0;
-        walkVideo.play().catch(() => {});
+        showOnlyVideo(walkVideo);
       } else {
         currentState = STATE.RUNNING;
         hasTriggeredBlink = false;
         runVideo.currentTime = 0;
-        runVideo.play().catch(() => {});
+        showOnlyVideo(runVideo);
       }
     }
 
-    const canvas = document.getElementById('scene-canvas');
-    const ctx = canvas.getContext('2d');
-
-    function resizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = window.innerWidth * dpr;
-      canvas.height = window.innerHeight * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
-    function drawCoverMedia(mediaEl, mediaW, mediaH, W, H, offsetYRatio = 0.5, scale = 1.0, dx = 0, dy = 0) {
-      const imgRatio = mediaW / mediaH;
-      const canvasRatio = W / H;
-      let drawW, drawH, x, y;
-      if (imgRatio > canvasRatio) {
-        drawH = H * scale;
-        drawW = drawH * imgRatio;
-        x = (W - drawW) / 2 + dx;
-        y = (H - drawH) * offsetYRatio + dy;
-      } else {
-        drawW = W * scale;
-        drawH = drawW / imgRatio;
-        x = (W - drawW) / 2 + dx;
-        y = (H - drawH) * offsetYRatio + dy;
-      }
-      ctx.drawImage(mediaEl, x, y, drawW, drawH);
-      return { x, y, drawW, drawH };
-    }
-
-    function drawRooftopScene(W, H) {
-      // 清空 canvas，直接露出底層 #rooftop-bg
-      ctx.clearRect(0, 0, W, H);
-      if (rooftopBg.complete && rooftopBg.naturalWidth > 0) {
-        const imgRatio = rooftopBg.naturalWidth / rooftopBg.naturalHeight;
-        const canvasRatio = W / H;
-        let drawW, drawH, x, y;
-        if (imgRatio > canvasRatio) {
-          drawH = H;
-          drawW = drawH * imgRatio;
-          x = (W - drawW) / 2;
-          y = 0;
-        } else {
-          drawW = W;
-          drawH = drawW / imgRatio;
-          x = 0;
-          y = (H - drawH) * 0.72;
-        }
-        const hs = document.getElementById('rooftop-hotspot');
-        hs.style.left = (x + drawW * 0.365) + 'px';
-        hs.style.top  = (y + drawH * 0.855) + 'px';
-      }
-    }
-
-    function drawWalkingScene(W, H) {
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, W, H);
-      if (walkVideo.readyState >= 2 && walkVideo.videoWidth > 0) {
-        walkVideo.playbackRate = 1.0;
-        ensureVideoPlaying(walkVideo, true);
-        drawCoverMedia(walkVideo, walkVideo.videoWidth, walkVideo.videoHeight, W, H, 0.5, 1.01);
-      }
-    }
-
-    // 乾淨版跑步畫面，無額外縮放循環與速度線
-    function drawRunningScene(W, H) {
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, W, H);
-      if (runVideo.readyState >= 2 && runVideo.videoWidth > 0) {
-        runVideo.playbackRate = 1.0;
-        ensureVideoPlaying(runVideo, true);
-        drawCoverMedia(runVideo, runVideo.videoWidth, runVideo.videoHeight, W, H, 0.5, 1.0);
-      }
-    }
-
-    function drawBlinkingScene(W, H) {
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, W, H);
-      if (blinkVideo.readyState >= 2 && blinkVideo.videoWidth > 0) {
-        ensureVideoPlaying(blinkVideo, true);
-        drawCoverMedia(blinkVideo, blinkVideo.videoWidth, blinkVideo.videoHeight, W, H, 0.5, 1.01);
-      }
-    }
-
-    // 漂浮.mp4 持續循環直到音樂結束
-    function drawFloatingSkyScene(W, H) {
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, W, H);
-      if (floatVideo.readyState >= 2 && floatVideo.videoWidth > 0) {
-        floatVideo.loop = true;
-        ensureVideoPlaying(floatVideo, true);
-        drawCoverMedia(floatVideo, floatVideo.videoWidth, floatVideo.videoHeight, W, H, 0.5, 1.01);
-      }
-    }
-
-    function drawGlitchScene(W, H) {
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, W, H);
+    function drawGlitch() {
+      const W = glitchCanvas.width;
+      const H = glitchCanvas.height;
+      gCtx.fillStyle = '#000';
+      gCtx.fillRect(0, 0, W, H);
       for (let i = 0; i < 160; i++) {
-        ctx.fillStyle = Math.random() > 0.45 ? '#fff' : '#000';
+        gCtx.fillStyle = Math.random() > 0.45 ? '#fff' : '#000';
         const w = Math.random() * 90 + 8;
         const h = Math.random() * 8 + 2;
-        ctx.fillRect(Math.random() * W, Math.random() * H, w, h);
+        gCtx.fillRect(Math.random() * W, Math.random() * H, w, h);
       }
     }
 
     function renderLoop() {
-      const W = window.innerWidth;
-      const H = window.innerHeight;
-
       if (currentState === STATE.WALKING || currentState === STATE.RUNNING || currentState === STATE.BLINKING || currentState === STATE.FLOATING) {
         const ytSec = (ytReady && ytPlayer && typeof ytPlayer.getCurrentTime === 'function') ? ytPlayer.getCurrentTime() : 0;
         const fallbackSec = fallbackStartTime ? ((Date.now() - fallbackStartTime) / 1000 + fallbackSeekOffset) : 0;
@@ -1272,29 +1272,16 @@
 
         if (rawSec >= RUN_START_SEC && rawSec < BLINK_START_SEC && currentState === STATE.WALKING) {
           currentState = STATE.RUNNING;
-          walkVideo.pause();
           runVideo.currentTime = 0;
-          runVideo.play().catch(() => {});
+          showOnlyVideo(runVideo);
         }
 
         if (rawSec >= BLINK_START_SEC && !hasTriggeredBlink) {
           hasTriggeredBlink = true;
           playBlinkTransition();
         }
-      }
-
-      if (currentState === STATE.ROOFTOP || currentState === STATE.PLAYER || currentState === STATE.START) {
-        drawRooftopScene(W, H);
-      } else if (currentState === STATE.WALKING) {
-        drawWalkingScene(W, H);
-      } else if (currentState === STATE.RUNNING) {
-        drawRunningScene(W, H);
-      } else if (currentState === STATE.BLINKING) {
-        drawBlinkingScene(W, H);
-      } else if (currentState === STATE.FLOATING) {
-        drawFloatingSkyScene(W, H);
       } else if (currentState === STATE.GLITCH) {
-        drawGlitchScene(W, H);
+        drawGlitch();
       }
 
       requestAnimationFrame(renderLoop);
